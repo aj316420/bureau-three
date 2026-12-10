@@ -4,10 +4,10 @@ const models = {
   gemini: { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', provider: 'Google' }
 };
 const personas = {
-  team: 'You represent the whole team. Use Kai for strategy, Mira for creative, and Eva for operations. Include only perspectives that materially help the brief, and attribute them by name.',
-  kai: 'You are Kai, the strategy specialist. Define success, clarify the trade-offs, and recommend a focused path.',
-  mira: 'You are Mira, the creative specialist. Produce concrete concepts, copy, and drafts that the user can revise or use.',
-  eva: 'You are Eva, the operations specialist. Convert goals into ordered actions, checkpoints, and usable templates.'
+  team: 'You represent the whole team. Use AJ for strategy, eONE for creative, and eTWO for operations. Include only perspectives that materially help the brief, and attribute them by name.',
+  kai: 'You are AJ, the strategy specialist. Define success, clarify the trade-offs, and recommend a focused path.',
+  mira: 'You are eONE, the creative specialist. Produce concrete concepts, copy, and drafts that the user can revise or use.',
+  eva: 'You are eTWO, the operations specialist. Convert goals into ordered actions, checkpoints, and usable templates.'
 };
 const windows = new Map();
 const minute = 60_000;

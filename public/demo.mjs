@@ -6,19 +6,19 @@ export const starters = {
 
 const plans = {
   music: {
-    kai: '### Kai · Strategy\nPick one audience and one action. For a single, start with listeners who already follow adjacent artists and use Spotify saves as your primary signal. Track link clicks and saves by channel.\n1. Days 1–5: test two hooks organically.\n2. Days 6–10: post the better hook and pitch creator collaborations.\n3. Days 11–14: publish behind-the-scenes material and review results.',
-    mira: '### Mira · Creative\n1. Film a 10-second chorus clip that opens on the strongest lyric.\n2. Show the moment that inspired the song with a cut into the hook.\n3. Ask collaborators to make their own transition into the chorus.\nCaption draft: “Some feelings only make sense with the volume up. If this one finds you at the right time, save it on Spotify.”',
-    eva: '### Eva · Operations\nMake a release sheet with columns for asset, owner, publish date, link, and result. Set up a smart link and test it on mobile. Tag each channel. On day 7, compare clicks and saves, then put the second week’s effort behind the winning creative.'
+    kai: '### AJ · Strategy\nPick one audience and one action. For a single, start with listeners who already follow adjacent artists and use Spotify saves as your primary signal. Track link clicks and saves by channel.\n1. Days 1–5: test two hooks organically.\n2. Days 6–10: post the better hook and pitch creator collaborations.\n3. Days 11–14: publish behind-the-scenes material and review results.',
+    mira: '### eONE · Creative\n1. Film a 10-second chorus clip that opens on the strongest lyric.\n2. Show the moment that inspired the song with a cut into the hook.\n3. Ask collaborators to make their own transition into the chorus.\nCaption draft: “Some feelings only make sense with the volume up. If this one finds you at the right time, save it on Spotify.”',
+    eva: '### eTWO · Operations\nMake a release sheet with columns for asset, owner, publish date, link, and result. Set up a smart link and test it on mobile. Tag each channel. On day 7, compare clicks and saves, then put the second week’s effort behind the winning creative.'
   },
   launch: {
-    kai: '### Kai · Strategy\nChoose one customer segment with an expensive recurring problem. Talk to five prospects before building. Define one paid pilot with a clear outcome and a fixed scope. Price it against the value of the outcome and the hours you can afford to spend.',
-    mira: '### Mira · Creative\nStart with a one-page offer. Draft: “I help [customer] achieve [outcome] in [time] by [method]. The pilot includes [deliverables]. Would you like to see what this would look like for your business?”',
-    eva: '### Eva · Operations\n1. Week 1: interview prospects and record their exact wording.\n2. Week 2: send 15 personalized messages with one clear call to action.\n3. Week 3: run discovery calls and send scoped proposals.\n4. Week 4: onboard up to three pilots and log what each one takes to deliver.'
+    kai: '### AJ · Strategy\nChoose one customer segment with an expensive recurring problem. Talk to five prospects before building. Define one paid pilot with a clear outcome and a fixed scope. Price it against the value of the outcome and the hours you can afford to spend.',
+    mira: '### eONE · Creative\nStart with a one-page offer. Draft: “I help [customer] achieve [outcome] in [time] by [method]. The pilot includes [deliverables]. Would you like to see what this would look like for your business?”',
+    eva: '### eTWO · Operations\n1. Week 1: interview prospects and record their exact wording.\n2. Week 2: send 15 personalized messages with one clear call to action.\n3. Week 3: run discovery calls and send scoped proposals.\n4. Week 4: onboard up to three pilots and log what each one takes to deliver.'
   },
   goal: {
-    kai: '### Kai · Strategy\nWrite the outcome as one measurable sentence with a deadline. List the biggest constraint and choose a smaller version you can finish this week. Define what someone would be able to see, test, or review when it is done.',
-    mira: '### Mira · Creative\nDraft a one-page brief with four lines: “I’m making…”, “It’s for…”, “The first version includes…”, and “I’ll know it works when…”. Fill those in before polishing the idea.',
-    eva: '### Eva · Operations\n1. Today: block 25 minutes and start the smallest deliverable.\n2. Midweek: put a rough version in front of one reviewer.\n3. End of week: ship the useful version, log the result, and schedule the next checkpoint.'
+    kai: '### AJ · Strategy\nWrite the outcome as one measurable sentence with a deadline. List the biggest constraint and choose a smaller version you can finish this week. Define what someone would be able to see, test, or review when it is done.',
+    mira: '### eONE · Creative\nDraft a one-page brief with four lines: “I’m making…”, “It’s for…”, “The first version includes…”, and “I’ll know it works when…”. Fill those in before polishing the idea.',
+    eva: '### eTWO · Operations\n1. Today: block 25 minutes and start the smallest deliverable.\n2. Midweek: put a rough version in front of one reviewer.\n3. End of week: ship the useful version, log the result, and schedule the next checkpoint.'
   }
 };
 

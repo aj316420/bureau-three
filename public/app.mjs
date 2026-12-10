@@ -16,7 +16,7 @@ const destinations = {
   chatgpt: { label: 'ChatGPT', url: 'https://chatgpt.com/' },
   gemini: { label: 'Gemini', url: 'https://gemini.google.com/app' }
 };
-const agentNames = { team: 'Full team', kai: 'Kai', mira: 'Mira', eva: 'Eva' };
+const agentNames = { team: 'Full team', kai: 'AJ', mira: 'eONE', eva: 'eTWO' };
 const storageKey = 'bureau-three-thread-v1';
 const keys = new Map();
 const providers = {
@@ -170,7 +170,9 @@ function render() {
     card.className = 'message ' + message.role;
     const label = document.createElement('span');
     label.className = 'message-label';
-    label.textContent = message.label || (message.role === 'user' ? 'You' : 'Bureau Three');
+    label.textContent = typeof message.label === 'string'
+      ? message.label.replace(/^(Kai|Mira|Eva)(?= · )/, (name) => agentNames[name.toLowerCase()])
+      : message.role === 'user' ? 'You' : 'Bureau Three';
     const content = document.createElement('div');
     content.className = 'message-content';
     if (message.role === 'user') content.textContent = message.content;

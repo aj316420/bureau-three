@@ -1,17 +1,17 @@
 # Bureau Three
 
-A business workspace with three AI personas. Kai handles strategy, Mira drafts creative work, and Eva turns goals into plans. Use the full team for a combined response or choose a teammate. Example briefs cover music marketing, business launches, and goal planning.
-
-The app includes two user-supplied Sahara Bass tracks. The player starts only after a visitor presses play. Conversation history lives in the current browser, where it can be cleared with **New conversation**. Live generation sends the recent conversation and selected role to Vercel AI Gateway.
+A business workspace for strategy, creative work, and operations. Brief Kai, Mira, Eva, or the whole team. The app includes sample workflows for music marketing, business launches, and goal planning, plus two user-supplied Sahara Bass soundtracks.
 
 ## Run locally
 
-Use Node.js 24 and run `npm run dev`. Open http://localhost:3000. With no gateway credentials, the app runs in demo mode and returns clearly labeled sample plans. To test live mode locally, copy `.env.example` to `.env.local` and set `AI_GATEWAY_API_KEY`, or link the Vercel project and pull its environment for local development. Run `npm run check` to check JavaScript syntax.
+Use Node.js 24 and run `npm run dev`. Open http://localhost:3000. Run `npm run check` to check JavaScript syntax.
+
+## Use live AI
+
+The demo runs without credentials. To use a model, click **Connect API key**, choose OpenAI or Google, and paste your own key. OpenAI keys are available at [OpenAI API keys](https://platform.openai.com/api-keys) and Gemini keys at [Google AI Studio](https://aistudio.google.com/apikey). OpenAI keys can use GPT-6.2 Sol or GPT-6.2 Astra. Gemini keys can use Gemini 4 Hydrogen. Model access depends on the visitor’s provider account. The provider applies its own usage and billing rules.
+
+The app holds keys in tab memory and clears them on disconnect, reload, or tab close. The server forwards the submitted key and recent conversation to the selected provider over HTTPS. It does not store keys or use a shared account. Conversations are saved separately in the browser and can be cleared with **New conversation**. The personas draft and guide in the workspace, with no access to external business accounts.
 
 ## Deploy on Vercel
 
-Import the repository using the Other framework preset. The public assets are in `public/` and the Node function is in `api/`. Enable project OIDC federation or set `AI_GATEWAY_API_KEY` in the Vercel project. Set `BUREAU_LIVE_AI=false` for a demo-only deployment.
-
-Automatic routing starts with Gemini 3.5 Flash and can fall back to GPT 5.5. To change a model, set `BUREAU_GPT_MODEL` or `BUREAU_GEMINI_MODEL` to an available Vercel AI Gateway model ID. Both model labels reflect those settings. The personas share the selected language model and do not have access to external business accounts.
-
-The API caps input and completion sizes and applies a best-effort rate limit per runtime instance. For broad public traffic, apply an account-level AI Gateway budget and distributed request limits.
+Import the repository using the Other framework preset. Public pages and assets are in `public/` and the Node function is in `api/`. The app requires no deployment secrets or project environment variables.

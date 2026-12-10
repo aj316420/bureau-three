@@ -11,7 +11,15 @@ const submit = form.querySelector('[type=submit]');
 const portraits = [...document.querySelectorAll('[data-agent]')];
 const agentNames = { team: 'Full team', kai: 'Kai', mira: 'Mira', eva: 'Eva' };
 const storageKey = 'bureau-three-thread-v1';
-let live = false;
+const keys = new Map();
+const providers = {
+  openai: { link: 'https://platform.openai.com/api-keys', label: 'Get an OpenAI API key ↗' },
+  gemini: { link: 'https://aistudio.google.com/apikey', label: 'Get a Gemini API key ↗' }
+};
+const keyDialog = get('key-dialog');
+const keyProvider = get('key-provider');
+const keyInput = get('provider-key');
+const providerFor = { sol: 'openai', astra: 'openai', gemini: 'gemini' };
 let pending = false;
 let messages = [];
 
@@ -30,15 +38,63 @@ function save() {
   }
 }
 
-function setMode(available) {
-  live = available;
+function updateMode() {
+  const live = keys.has(providerFor[engine.value]);
   get('mode').classList.toggle('live', live);
-  get('mode').lastElementChild.textContent = live ? 'AI studio online' : 'Demo mode';
-  engine.disabled = !live || pending;
+  get('mode').lastElementChild.textContent = live ? 'Your API key' : 'Demo mode';
+  get('key-settings').textContent = keys.size ? 'Manage API keys' : 'Connect API key';
   get('mode-description').textContent = live
-    ? 'Your conversation is saved in this browser. Briefs are sent to the selected AI model.'
-    : 'Try an example workflow with sample plans. Your conversation is saved in this browser.';
+    ? 'Live briefs use your API key. Conversation history is saved in this browser.'
+    : 'Try sample plans, or connect your own API key for live AI.';
+  for (const option of engine.options) {
+    option.disabled = option.value !== 'demo' && !keys.has(providerFor[option.value]);
+  }
 }
+
+function showProvider() {
+  const provider = providers[keyProvider.value];
+  const connected = keys.has(keyProvider.value);
+  const link = get('get-key');
+  link.href = provider.link;
+  link.textContent = provider.label;
+  keyInput.value = '';
+  get('key-remove').hidden = !connected;
+  const status = get('key-status');
+  status.hidden = !connected;
+  status.textContent = connected ? 'A key is connected for this tab.' : '';
+}
+
+get('key-settings').addEventListener('click', () => {
+  if (keys.has(providerFor[engine.value])) keyProvider.value = providerFor[engine.value];
+  showProvider();
+  keyDialog.showModal();
+});
+get('key-close').addEventListener('click', () => keyDialog.close());
+keyDialog.addEventListener('close', () => { keyInput.value = ''; });
+keyProvider.addEventListener('change', showProvider);
+get('key-remove').addEventListener('click', () => {
+  keys.delete(keyProvider.value);
+  if (providerFor[engine.value] === keyProvider.value) engine.value = 'demo';
+  showProvider();
+  updateMode();
+});
+get('key-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const key = keyInput.value.trim();
+  if (!/^[!-~]{12,512}$/.test(key)) {
+    const status = get('key-status');
+    status.textContent = 'Paste a complete API key without spaces.';
+    status.hidden = false;
+    return;
+  }
+  keys.set(keyProvider.value, key);
+  if (providerFor[engine.value] !== keyProvider.value) {
+    engine.value = keyProvider.value === 'openai' ? 'sol' : 'gemini';
+  }
+  updateMode();
+  keyDialog.close();
+});
+engine.addEventListener('change', updateMode);
 
 function setAgent(value) {
   agent.value = value;
@@ -154,21 +210,6 @@ function render() {
   }
 }
 
-async function checkMode() {
-  try {
-    const response = await fetch('/api/brief', { signal: AbortSignal.timeout(4500) });
-    const config = response.ok ? await response.json() : {};
-    if (config.models) {
-      for (const option of engine.options) {
-        if (config.models[option.value]) option.textContent = config.models[option.value];
-      }
-    }
-    setMode(config.live === true);
-  } catch {
-    setMode(false);
-  }
-}
-
 for (const portrait of portraits) {
   portrait.addEventListener('click', () => {
     if (pending) return;
@@ -192,7 +233,7 @@ form.addEventListener('submit', async (event) => {
   if (!brief || pending) return;
   const selectedAgent = agent.value;
   const selectedEngine = engine.value;
-  const useLive = live;
+  const providerKey = keys.get(providerFor[selectedEngine]);
   pending = true;
   agent.disabled = true;
   engine.disabled = true;
@@ -210,10 +251,10 @@ form.addEventListener('submit', async (event) => {
       messages: history.slice(first).map(({ role, content }) => ({ role, content: content.slice(0, role === 'user' ? 4000 : 14000) }))
     };
     let result;
-    if (useLive) {
+    if (providerKey) {
       const response = await fetch('/api/brief', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + providerKey },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(55000)
       });
@@ -232,7 +273,7 @@ form.addEventListener('submit', async (event) => {
   } finally {
     pending = false;
     agent.disabled = false;
-    engine.disabled = !live;
+    engine.disabled = false;
     submit.disabled = false;
     render();
     if (error.hidden) thread.lastElementChild?.previousElementSibling?.scrollIntoView({ block: 'nearest' });
@@ -301,4 +342,4 @@ seek.addEventListener('input', () => {
 });
 
 render();
-void checkMode();
+updateMode();

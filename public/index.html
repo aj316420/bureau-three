@@ -48,7 +48,10 @@
       <section class="workspace" id="brief" aria-labelledby="brief-title">
         <div class="work-head">
           <div><p class="eyebrow"><span></span> THE WORKSPACE</p><h2 id="brief-title">What are we working on?</h2></div>
-          <span class="status" id="mode"><i></i><span>Checking availability</span></span>
+          <div class="work-tools">
+            <span class="status" id="mode"><i></i><span>Demo mode</span></span>
+            <button class="key-button" id="key-settings" type="button">Connect API key</button>
+          </div>
         </div>
         <div class="starter-list" aria-label="Example briefs">
           <button type="button" data-starter="music"><span aria-hidden="true">♫</span> Market a song</button>
@@ -62,12 +65,12 @@
           <div class="compose-bar">
             <div class="selectors">
               <label class="select"><span aria-hidden="true">✳</span><span class="visually-hidden">Teammate</span><select id="agent" name="agent"><option value="team">Full team</option><option value="kai">Kai · Strategy</option><option value="mira">Mira · Creative</option><option value="eva">Eva · Operations</option></select></label>
-              <label class="select"><span class="visually-hidden">AI model</span><select id="engine" name="engine" disabled><option value="auto">Auto model</option><option value="gpt">GPT 5.5</option><option value="gemini">Gemini 3.5 Flash</option></select></label>
+              <label class="select"><span class="visually-hidden">AI model</span><select id="engine" name="engine"><option value="demo">Demo mode</option><option value="sol" disabled>GPT-6.2 Sol</option><option value="astra" disabled>GPT-6.2 Astra</option><option value="gemini" disabled>Gemini 4 Hydrogen</option></select></label>
             </div>
             <button class="button primary send" type="submit">Send brief <span aria-hidden="true">↗</span></button>
           </div>
         </form>
-        <p class="hint" id="mode-description">Your conversation is saved in this browser.</p>
+        <p class="hint" id="mode-description">Try sample plans, or connect your own API key for live AI.</p>
         <p class="form-error" id="form-error" role="status" hidden></p>
       </section>
 
@@ -81,6 +84,25 @@
     </main>
     <footer><span>BUREAU THREE</span><span>Built for the work ahead.</span></footer>
   </div>
+  <dialog id="key-dialog" aria-labelledby="key-title">
+    <form id="key-form">
+      <div class="dialog-heading">
+        <h2 id="key-title">Connect live AI</h2>
+        <button type="button" id="key-close" aria-label="Close API key settings">×</button>
+      </div>
+      <p>Use your own provider account. The key stays in this tab’s memory until you disconnect it or reload. Live requests send your key and recent conversation through the app to the selected provider. Usage is billed by that provider.</p>
+      <label for="key-provider">Provider</label>
+      <select id="key-provider"><option value="openai">OpenAI · GPT-6.2 Sol and Astra</option><option value="gemini">Google · Gemini 4 Hydrogen</option></select>
+      <a id="get-key" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Get an OpenAI API key ↗</a>
+      <label for="provider-key">API key</label>
+      <input id="provider-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="512" placeholder="Paste your API key">
+      <p id="key-status" role="status" hidden></p>
+      <div class="dialog-actions">
+        <button class="key-button" type="button" id="key-remove" hidden>Disconnect key</button>
+        <button class="button primary" type="submit">Connect key <span aria-hidden="true">↗</span></button>
+      </div>
+    </form>
+  </dialog>
   <noscript>Enable JavaScript to use the workspace and soundtrack controls.</noscript>
 </body>
 </html>

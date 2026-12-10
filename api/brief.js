@@ -1,5 +1,8 @@
-const gateway = 'https://ai-gateway.vercel.sh/v1/chat/completions';
-const defaults = { gpt: 'openai/gpt-5.5', gemini: 'google/gemini-3.5-flash' };
+const models = {
+  sol: { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', provider: 'OpenAI' },
+  astra: { id: 'gpt-6.2-astra', label: 'GPT-6.2 Astra', provider: 'OpenAI' },
+  gemini: { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', provider: 'Google' }
+};
 const personas = {
   team: 'You represent the whole team. Use Kai for strategy, Mira for creative, and Eva for operations. Include only perspectives that materially help the brief, and attribute them by name.',
   kai: 'You are Kai, the strategy specialist. Define success, clarify the trade-offs, and recommend a focused path.',
@@ -26,15 +29,9 @@ function rateLimited(ip) {
   return false;
 }
 
-function modelName(model) {
-  if (model === defaults.gpt) return 'GPT 5.5';
-  if (model === defaults.gemini) return 'Gemini 3.5 Flash';
-  return model;
-}
-
 function parseBrief(body) {
   if (!body || !Object.hasOwn(personas, body.agent)) return null;
-  if (!['auto', 'gpt', 'gemini'].includes(body.engine)) return null;
+  if (!Object.hasOwn(models, body.engine)) return null;
   if (!Array.isArray(body.messages) || body.messages.length < 1 || body.messages.length > 9) return null;
   const valid = body.messages.every((message) =>
     message && ['user', 'assistant'].includes(message.role) &&
@@ -46,46 +43,74 @@ function parseBrief(body) {
   return { agent: body.agent, engine: body.engine, messages };
 }
 
-async function generate(model, messages, token, timeout) {
-  const response = await fetch(gateway, {
+async function generate(engine, system, messages, key) {
+  const model = models[engine];
+  let url;
+  let headers;
+  let body;
+  const isOpenAI = model.provider === 'OpenAI';
+  if (isOpenAI) {
+    url = 'https://api.openai.com/v1/responses';
+    headers = { Authorization: 'Bearer ' + key };
+    body = {
+      model: model.id,
+      instructions: system,
+      input: messages,
+      max_output_tokens: 2600,
+      reasoning: { effort: 'low' },
+      store: false
+    };
+  } else {
+    url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model.id + ':generateContent';
+    headers = { 'x-goog-api-key': key };
+    body = {
+      systemInstruction: { parts: [{ text: system }] },
+      contents: messages.map(({ role, content }) => ({
+        role: role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: content }]
+      })),
+      generationConfig: { maxOutputTokens: 2600 }
+    };
+  }
+  const response = await fetch(url, {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, messages, max_completion_tokens: 2600, reasoning_effort: 'low' }),
-    signal: AbortSignal.timeout(timeout)
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(48_000),
+    redirect: 'error'
   });
   if (!response.ok) return { status: response.status };
 
   const result = await response.json();
-  const text = result.choices?.[0]?.message?.content;
+  const text = isOpenAI
+    ? result.output?.flatMap((item) => item.content || [])
+      .filter((part) => part.type === 'output_text').map((part) => part.text).join('\n')
+    : result.candidates?.[0]?.content?.parts?.filter((part) => !part.thought).map((part) => part.text || '').join('');
   return typeof text === 'string' && text.trim()
-    ? { text: text.trim(), model: modelName(result.model || model) }
+    ? { text: text.trim(), model: model.label }
     : { status: 502 };
 }
 
 export default async function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store');
   const send = (status, data) => response.status(status).json(data);
-  const token = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN ||
-    (process.env.VERCEL === '1' ? request.headers['x-vercel-oidc-token'] : null);
-  const live = Boolean(token && process.env.BUREAU_LIVE_AI !== 'false');
-  const models = {
-    gpt: process.env.BUREAU_GPT_MODEL || defaults.gpt,
-    gemini: process.env.BUREAU_GEMINI_MODEL || defaults.gemini
-  };
-
   if (request.method === 'GET') {
-    return send(200, { live, models: { gpt: modelName(models.gpt), gemini: modelName(models.gemini) } });
+    const names = Object.fromEntries(Object.entries(models).map(([id, model]) => [id, model.label]));
+    return send(200, { access: 'bring-your-own-key', models: names });
   }
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'GET, POST');
     return send(405, { error: 'Method not allowed.' });
   }
-  if (!live) return send(503, { error: 'Live AI is unavailable. Reload to try the demo.' });
   if (request.headers['sec-fetch-site'] === 'cross-site') return send(403, { error: 'Send briefs from the studio.' });
   if (!request.headers['content-type']?.startsWith('application/json')) return send(415, { error: 'Use a JSON brief.' });
 
   const brief = parseBrief(request.body);
   if (!brief) return send(400, { error: 'Enter a valid brief of up to 4,000 characters.' });
+  const key = typeof request.headers.authorization === 'string'
+    ? request.headers.authorization.match(/^Bearer ([!-~]{12,512})$/i)?.[1]
+    : null;
+  if (!key) return send(401, { error: 'Connect your own API key for the selected provider.' });
   const ip = request.headers['x-vercel-forwarded-for'] || request.socket?.remoteAddress || 'local';
   if (rateLimited(ip)) {
     response.setHeader('Retry-After', '60');
@@ -99,22 +124,22 @@ export default async function handler(request, response) {
     'You can draft and guide inside this workspace. You have no external account tools. Never claim you published, paid, contacted, browsed, or changed anything outside this reply.',
     'Apply provider safety rules and refuse assistance with harmful, illegal, or unauthorized activity.'
   ].join(' ');
-  const messages = [{ role: 'system', content: system }, ...brief.messages];
-  const primary = models[brief.engine === 'gpt' ? 'gpt' : 'gemini'];
-  const candidates = brief.engine === 'auto' ? [...new Set([primary, models.gpt])] : [primary];
-
+  const provider = models[brief.engine].provider;
   let result;
-  for (const [index, model] of candidates.entries()) {
-    try {
-      result = await generate(model, messages, token, candidates.length === 1 ? 48_000 : index === 0 ? 21_000 : 26_000);
-    } catch {
-      result = { status: 502 };
-    }
-    if (result.text) return send(200, result);
-    if (![404, 429, 500, 502, 503, 504].includes(result.status)) break;
+  try {
+    result = await generate(brief.engine, system, brief.messages, key);
+  } catch {
+    return send(502, { error: provider + ' is unavailable right now. Try again shortly.' });
   }
-  if ([401, 402, 403].includes(result.status)) {
-    return send(503, { error: 'Live AI is unavailable. The project owner can check AI Gateway access.' });
+  if (result.text) return send(200, result);
+  if ([400, 401, 403].includes(result.status)) {
+    return send(403, { error: provider + ' rejected the request. Check that your key is valid and enabled for this model.' });
   }
-  return send(502, { error: 'The model could not finish this brief. Try again or choose another model.' });
+  if (result.status === 404) {
+    return send(503, { error: 'This model is unavailable for your ' + provider + ' account. Try the other provider or demo mode.' });
+  }
+  if ([402, 429].includes(result.status)) {
+    return send(429, { error: provider + ' reported a billing, quota, or rate limit. Check your provider account.' });
+  }
+  return send(502, { error: provider + ' could not finish this brief. Try shorter instructions or try again.' });
 }

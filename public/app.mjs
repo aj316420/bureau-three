@@ -29,6 +29,8 @@ const keyInput = get('provider-key');
 const providerFor = { sol: 'openai', astra: 'openai', gemini: 'gemini' };
 let pending = false;
 let messages = [];
+let loadingAccess = true;
+let studioGemini = false;
 
 try {
   const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -46,15 +48,39 @@ function save() {
 }
 
 function updateMode() {
-  const live = keys.has(providerFor[engine.value]);
-  get('mode').classList.toggle('live', live);
-  get('mode').lastElementChild.textContent = live ? 'Your API key' : 'Demo mode';
+  const shared = studioGemini && engine.value === 'shared-gemini';
+  const personal = keys.has(providerFor[engine.value]);
+  get('mode').classList.toggle('live', shared || personal);
+  get('mode').lastElementChild.textContent = shared ? 'Studio Gemini' : personal ? 'Your API key' : 'Demo mode';
   get('key-settings').textContent = keys.size ? 'Manage API keys' : 'Connect API key';
-  get('mode-description').textContent = live
-    ? 'Live briefs use your API key. Conversation history is saved in this browser.'
-    : 'Try sample plans, or connect your own API key for live AI.';
+  get('mode-description').textContent = shared
+    ? 'Live briefs use Bureau Three’s shared Gemini quota. Google receives the brief and recent conversation.'
+    : personal
+      ? 'Live briefs use your API key. Conversation history is saved in this browser.'
+      : 'Try sample plans, or connect your own API key for live AI.';
   for (const option of engine.options) {
-    option.disabled = option.value !== 'demo' && !keys.has(providerFor[option.value]);
+    if (option.value === 'shared-gemini') {
+      option.hidden = option.disabled = !studioGemini;
+    } else {
+      option.disabled = option.value !== 'demo' && !keys.has(providerFor[option.value]);
+    }
+  }
+}
+
+async function loadAccess() {
+  try {
+    const response = await fetch('/api/brief', { signal: AbortSignal.timeout(4000) });
+    if (response.ok) {
+      const config = await response.json();
+      studioGemini = config.access === 'shared-gemini';
+      if (studioGemini && engine.value === 'demo') engine.value = 'shared-gemini';
+    }
+  } catch {
+    // Keep demo mode available if the service is offline.
+  } finally {
+    loadingAccess = false;
+    updateMode();
+    submit.disabled = false;
   }
 }
 
@@ -81,7 +107,7 @@ keyDialog.addEventListener('close', () => { keyInput.value = ''; });
 keyProvider.addEventListener('change', showProvider);
 get('key-remove').addEventListener('click', () => {
   keys.delete(keyProvider.value);
-  if (providerFor[engine.value] === keyProvider.value) engine.value = 'demo';
+  if (providerFor[engine.value] === keyProvider.value) engine.value = studioGemini ? 'shared-gemini' : 'demo';
   showProvider();
   updateMode();
 });
@@ -288,7 +314,7 @@ for (const button of handoffButtons) {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const brief = input.value.trim();
-  if (!brief || pending) return;
+  if (!brief || pending || loadingAccess) return;
   const selectedAgent = agent.value;
   const selectedEngine = engine.value;
   const providerKey = keys.get(providerFor[selectedEngine]);
@@ -310,10 +336,12 @@ form.addEventListener('submit', async (event) => {
       messages: history.slice(first).map(({ role, content }) => ({ role, content: content.slice(0, role === 'user' ? 4000 : 14000) }))
     };
     let result;
-    if (providerKey) {
+    if (providerKey || selectedEngine === 'shared-gemini') {
+      const headers = { 'Content-Type': 'application/json' };
+      if (providerKey) headers.Authorization = 'Bearer ' + providerKey;
       const response = await fetch('/api/brief', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + providerKey },
+        headers,
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(55000)
       });
@@ -418,7 +446,7 @@ seek.addEventListener('input', () => {
 });
 
 render();
-updateMode();
+void loadAccess();
 document.addEventListener('click', startOnInteraction, { signal: startupPlayback.signal });
 document.addEventListener('keydown', startOnInteraction, { signal: startupPlayback.signal });
 void startAudio({ quietIfBlocked: true });

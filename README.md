@@ -12,8 +12,10 @@ To use your existing ChatGPT or Gemini allowance, enter a brief and choose **Ope
 
 The demo runs without credentials. To use a model, click **Connect API key**, choose OpenAI or Google, and paste your own key. OpenAI keys are available at [OpenAI API keys](https://platform.openai.com/api-keys) and Gemini keys at [Google AI Studio](https://aistudio.google.com/apikey). OpenAI keys can use GPT-6.2 Sol or GPT-6.2 Astra. Gemini keys can use Gemini 4 Hydrogen. Model access depends on the visitor’s provider account. The provider applies its own usage and billing rules.
 
-The app holds keys in tab memory and clears them on disconnect, reload, or tab close. The server forwards the submitted key and recent conversation to the selected provider over HTTPS. It does not store keys or use a shared account. Conversations are saved separately in the browser and can be cleared with **New conversation**. The personas draft and guide in the workspace, with no access to external business accounts.
+The app holds visitor keys in tab memory and clears them on disconnect, reload, or tab close. The server forwards the selected key and recent conversation to the provider over HTTPS. Conversations are saved separately in the browser and can be cleared with **New conversation**. The personas draft and guide in the workspace, with no access to external business accounts.
 
 ## Deploy on Vercel
 
-Import the repository using the Other framework preset. Public pages and assets are in `public/` and the Node function is in `api/`. The app requires no deployment secrets or project environment variables.
+Import the repository using the Other framework preset. Public pages and assets are in `public/` and the Node function is in `api/`.
+
+To enable shared Gemini, add `BUREAU_GEMINI_API_KEY` as a production **Secret** in the Vercel project and redeploy. With the secret present, **Studio Gemini** is the default model and visitors share the key’s project quota. The server sends the key only to Google. Leave billing disabled on the associated Google project if it should use the free tier only. Without the secret, demo mode and visitor-provided keys remain available.

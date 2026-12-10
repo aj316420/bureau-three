@@ -1,7 +1,9 @@
+const geminiModel = { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', provider: 'Google' };
 const models = {
   sol: { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', provider: 'OpenAI' },
   astra: { id: 'gpt-6.2-astra', label: 'GPT-6.2 Astra', provider: 'OpenAI' },
-  gemini: { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', provider: 'Google' }
+  gemini: geminiModel,
+  'shared-gemini': geminiModel
 };
 const personas = {
   team: 'You represent the whole team. Use AJ for strategy, eONE for creative, and eTWO for operations. Include only perspectives that materially help the brief, and attribute them by name.',
@@ -94,9 +96,10 @@ async function generate(engine, system, messages, key) {
 export default async function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store');
   const send = (status, data) => response.status(status).json(data);
+  const studioKey = process.env.BUREAU_GEMINI_API_KEY?.trim();
   if (request.method === 'GET') {
     const names = Object.fromEntries(Object.entries(models).map(([id, model]) => [id, model.label]));
-    return send(200, { access: 'bring-your-own-key', models: names });
+    return send(200, { access: studioKey ? 'shared-gemini' : 'bring-your-own-key', models: names });
   }
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'GET, POST');
@@ -107,9 +110,12 @@ export default async function handler(request, response) {
 
   const brief = parseBrief(request.body);
   if (!brief) return send(400, { error: 'Enter a valid brief of up to 4,000 characters.' });
-  const key = typeof request.headers.authorization === 'string'
+  const shared = brief.engine === 'shared-gemini';
+  const visitorKey = typeof request.headers.authorization === 'string'
     ? request.headers.authorization.match(/^Bearer ([!-~]{12,512})$/i)?.[1]
     : null;
+  const key = shared ? studioKey : visitorKey;
+  if (shared && !key) return send(503, { error: 'Studio Gemini is currently unavailable. Try demo mode or connect your own key.' });
   if (!key) return send(401, { error: 'Connect your own API key for the selected provider.' });
   const ip = request.headers['x-vercel-forwarded-for'] || request.socket?.remoteAddress || 'local';
   if (rateLimited(ip)) {
@@ -132,6 +138,12 @@ export default async function handler(request, response) {
     return send(502, { error: provider + ' is unavailable right now. Try again shortly.' });
   }
   if (result.text) return send(200, result);
+  if (shared && [402, 429].includes(result.status)) {
+    return send(429, { error: 'Studio Gemini reached a shared quota or rate limit. Try again later or connect your own key.' });
+  }
+  if (shared && [400, 401, 403, 404].includes(result.status)) {
+    return send(503, { error: 'Studio Gemini is currently unavailable. Try demo mode or connect your own key.' });
+  }
   if ([400, 401, 403].includes(result.status)) {
     return send(403, { error: provider + ' rejected the request. Check that your key is valid and enabled for this model.' });
   }

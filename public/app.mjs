@@ -343,19 +343,29 @@ const play = get('play');
 const seek = get('seek');
 const player = get('soundtrack');
 const tracks = ['/assets/sahara-01.mp3', '/assets/sahara-02.mp3'];
+const startupPlayback = new AbortController();
 
 function audioError() {
   get('audio-error').textContent = 'Playback is unavailable. Select a track and try again.';
   get('audio-error').hidden = false;
 }
 
-async function startAudio() {
+async function startAudio({ quietIfBlocked = false } = {}) {
   get('audio-error').hidden = true;
   try {
     await audio.play();
   } catch (failure) {
-    if (failure.name !== 'AbortError') audioError();
+    if (failure.name === 'AbortError') return;
+    if (quietIfBlocked && failure.name === 'NotAllowedError') return;
+    audioError();
   }
+}
+
+function startOnInteraction(event) {
+  if (!event.isTrusted || event.target === play) return;
+  if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;
+  startupPlayback.abort();
+  if (audio.paused) void startAudio({ quietIfBlocked: true });
 }
 
 function chooseTrack(index, resume) {
@@ -380,11 +390,18 @@ get('sound-jump').addEventListener('click', () => {
   player.scrollIntoView();
   play.focus({ preventScroll: true });
 });
-play.addEventListener('click', () => audio.paused ? void startAudio() : audio.pause());
+play.addEventListener('click', () => {
+  startupPlayback.abort();
+  if (audio.paused) void startAudio();
+  else audio.pause();
+});
 track.addEventListener('change', () => chooseTrack(Number(track.value), !audio.paused));
 get('next').addEventListener('click', () => chooseTrack((Number(track.value) + 1) % tracks.length, !audio.paused));
 audio.addEventListener('ended', () => chooseTrack((Number(track.value) + 1) % tracks.length, true));
-audio.addEventListener('play', updatePlayer);
+audio.addEventListener('play', () => {
+  startupPlayback.abort();
+  updatePlayer();
+});
 audio.addEventListener('pause', updatePlayer);
 audio.addEventListener('emptied', updatePlayer);
 audio.addEventListener('error', audioError);
@@ -400,3 +417,6 @@ seek.addEventListener('input', () => {
 
 render();
 updateMode();
+document.addEventListener('click', startOnInteraction, { signal: startupPlayback.signal });
+document.addEventListener('keydown', startOnInteraction, { signal: startupPlayback.signal });
+void startAudio({ quietIfBlocked: true });

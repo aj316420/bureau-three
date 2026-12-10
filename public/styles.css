@@ -23,3 +23,13 @@
 #get-key{font-size:12px;color:var(--rose);text-decoration:underline;text-underline-offset:3px;width:fit-content}
 .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:7px}
 @media(max-width:760px){.work-tools{gap:5px}.work-tools .key-button{font-size:10px;padding:6px 7px}}
+
+.brief-handoff{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px;padding:12px 14px;border:1px solid #47394c;border-radius:12px;background:#1b161e}
+.handoff-copy strong{font-size:13px;color:var(--ink)}
+.handoff-copy p{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+.handoff-actions{display:flex;flex-wrap:wrap;gap:7px}
+.handoff-button{border-color:#54465a;background:#2b2130;gap:7px;min-height:36px;padding:0 10px;font-size:12px}
+.handoff-button:hover{border-color:var(--rose)}
+.handoff-button:disabled{opacity:.65}
+.handoff-button span,.handoff-feedback,.handoff-link{color:var(--rose)}
+.handoff-link{display:inline-block;margin-top:4px;text-decoration:underline;text-underline-offset:3px}

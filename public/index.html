@@ -70,6 +70,18 @@
             <button class="button primary send" type="submit">Send brief <span aria-hidden="true">↗</span></button>
           </div>
         </form>
+        <div class="brief-handoff">
+          <div class="handoff-copy">
+            <strong>Use your own AI plan</strong>
+            <p id="handoff-help">Copy your brief, then paste it in the new tab. No API key needed.</p>
+          </div>
+          <div class="handoff-actions" role="group" aria-label="Open brief in another app" aria-describedby="handoff-help">
+            <button class="button handoff-button" type="button" data-destination="chatgpt">Open in ChatGPT <span aria-hidden="true">↗</span></button>
+            <button class="button handoff-button" type="button" data-destination="gemini">Open in Gemini <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+        <p class="hint handoff-feedback" id="handoff-status" role="status" hidden></p>
+        <a class="hint handoff-link" id="handoff-link" target="_blank" rel="noopener noreferrer" hidden></a>
         <p class="hint" id="mode-description">Try sample plans, or connect your own API key for live AI.</p>
         <p class="form-error" id="form-error" role="status" hidden></p>
       </section>

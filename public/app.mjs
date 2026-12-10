@@ -1,0 +1,304 @@
+import { demoReply, starters } from './demo.mjs';
+
+const get = (id) => document.getElementById(id);
+const form = get('composer');
+const input = get('message');
+const agent = get('agent');
+const engine = get('engine');
+const thread = get('thread');
+const error = get('form-error');
+const submit = form.querySelector('[type=submit]');
+const portraits = [...document.querySelectorAll('[data-agent]')];
+const agentNames = { team: 'Full team', kai: 'Kai', mira: 'Mira', eva: 'Eva' };
+const storageKey = 'bureau-three-thread-v1';
+let live = false;
+let pending = false;
+let messages = [];
+
+try {
+  const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  if (Array.isArray(stored)) messages = stored.filter((item) => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string').slice(-20);
+} catch {
+  // The workspace also works when storage is unavailable.
+}
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(messages.slice(-20)));
+  } catch {
+    // Keep the current conversation in memory when storage is unavailable.
+  }
+}
+
+function setMode(available) {
+  live = available;
+  get('mode').classList.toggle('live', live);
+  get('mode').lastElementChild.textContent = live ? 'AI studio online' : 'Demo mode';
+  engine.disabled = !live || pending;
+  get('mode-description').textContent = live
+    ? 'Your conversation is saved in this browser. Briefs are sent to the selected AI model.'
+    : 'Try an example workflow with sample plans. Your conversation is saved in this browser.';
+}
+
+function setAgent(value) {
+  agent.value = value;
+  for (const portrait of portraits) {
+    portrait.setAttribute('aria-pressed', String(portrait.dataset.agent === value));
+  }
+}
+
+function appendInline(parent, value) {
+  for (const token of value.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)) {
+    if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+      const strong = document.createElement('strong');
+      strong.textContent = token.slice(2, -2);
+      parent.append(strong);
+    } else if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
+      const code = document.createElement('code');
+      code.textContent = token.slice(1, -1);
+      parent.append(code);
+    } else {
+      parent.append(token);
+    }
+  }
+}
+
+function appendAnswer(parent, value) {
+  let list = null;
+  for (const line of value.split('\n')) {
+    const current = line.trim();
+    if (!current) {
+      list = null;
+      continue;
+    }
+    const heading = current.match(/^#{1,6}\s+(.+)$/);
+    const item = current.match(/^(?:([-*])|\d+[.)])\s+(.+)$/);
+    if (item) {
+      const type = item[1] ? 'UL' : 'OL';
+      if (!list || list.tagName !== type) {
+        list = document.createElement(type);
+        parent.append(list);
+      }
+      const row = document.createElement('li');
+      appendInline(row, item[2]);
+      list.append(row);
+      continue;
+    }
+    list = null;
+    const block = document.createElement(heading ? 'h3' : 'p');
+    appendInline(block, heading ? heading[1] : current);
+    parent.append(block);
+  }
+}
+
+function action(label, run) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.addEventListener('click', () => run(button));
+  return button;
+}
+
+function render() {
+  thread.replaceChildren();
+  thread.hidden = !messages.length && !pending;
+  for (const message of messages) {
+    const card = document.createElement('article');
+    card.className = 'message ' + message.role;
+    const label = document.createElement('span');
+    label.className = 'message-label';
+    label.textContent = message.label || (message.role === 'user' ? 'You' : 'Bureau Three');
+    const content = document.createElement('div');
+    content.className = 'message-content';
+    if (message.role === 'user') content.textContent = message.content;
+    else appendAnswer(content, message.content);
+    card.append(label, content);
+    if (message.role === 'assistant') {
+      const actions = document.createElement('div');
+      actions.className = 'thread-actions';
+      actions.append(action('Copy response', async (button) => {
+        try {
+          await navigator.clipboard.writeText(message.content);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Clipboard unavailable';
+        }
+      }), action('Download', () => {
+        const url = URL.createObjectURL(new Blob([message.content], { type: 'text/markdown;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'bureau-three-brief.md';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }));
+      card.append(actions);
+    }
+    thread.append(card);
+  }
+  if (pending) {
+    const working = document.createElement('div');
+    working.className = 'empty-message';
+    working.textContent = agentNames[agent.value] + ' is working on your brief…';
+    thread.append(working);
+  } else if (messages.length) {
+    const actions = document.createElement('div');
+    actions.className = 'thread-actions';
+    actions.append(action('New conversation', () => {
+      messages = [];
+      save();
+      render();
+      error.hidden = true;
+      input.focus();
+    }));
+    thread.append(actions);
+  }
+}
+
+async function checkMode() {
+  try {
+    const response = await fetch('/api/brief', { signal: AbortSignal.timeout(4500) });
+    const config = response.ok ? await response.json() : {};
+    if (config.models) {
+      for (const option of engine.options) {
+        if (config.models[option.value]) option.textContent = config.models[option.value];
+      }
+    }
+    setMode(config.live === true);
+  } catch {
+    setMode(false);
+  }
+}
+
+for (const portrait of portraits) {
+  portrait.addEventListener('click', () => {
+    if (pending) return;
+    setAgent(portrait.dataset.agent);
+    get('brief').scrollIntoView();
+    input.focus({ preventScroll: true });
+  });
+}
+agent.addEventListener('change', () => setAgent(agent.value));
+
+for (const button of document.querySelectorAll('[data-starter]')) {
+  button.addEventListener('click', () => {
+    input.value = starters[button.dataset.starter];
+    input.focus();
+  });
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const brief = input.value.trim();
+  if (!brief || pending) return;
+  const selectedAgent = agent.value;
+  const selectedEngine = engine.value;
+  const useLive = live;
+  pending = true;
+  agent.disabled = true;
+  engine.disabled = true;
+  submit.disabled = true;
+  error.hidden = true;
+  input.value = '';
+  const previous = messages;
+  messages = [...previous, { role: 'user', content: brief }].slice(-20);
+  render();
+  try {
+    const history = messages.slice(-9);
+    const first = history.findIndex((message) => message.role === 'user');
+    const body = {
+      agent: selectedAgent, engine: selectedEngine,
+      messages: history.slice(first).map(({ role, content }) => ({ role, content: content.slice(0, role === 'user' ? 4000 : 14000) }))
+    };
+    let result;
+    if (useLive) {
+      const response = await fetch('/api/brief', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(55000)
+      });
+      result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'The model is unavailable. Try again.');
+    } else {
+      result = { text: demoReply(body), model: 'Sample plan' };
+    }
+    messages = [...messages, { role: 'assistant', content: result.text, label: agentNames[selectedAgent] + ' · ' + result.model }].slice(-20);
+    save();
+  } catch (failure) {
+    messages = previous;
+    if (!input.value) input.value = brief;
+    error.textContent = failure.name === 'TimeoutError' ? 'The model took too long. Try again.' : failure.message;
+    error.hidden = false;
+  } finally {
+    pending = false;
+    agent.disabled = false;
+    engine.disabled = !live;
+    submit.disabled = false;
+    render();
+    if (error.hidden) thread.lastElementChild?.previousElementSibling?.scrollIntoView({ block: 'nearest' });
+  }
+});
+
+const audio = get('audio');
+const track = get('track');
+const play = get('play');
+const seek = get('seek');
+const player = get('soundtrack');
+const tracks = ['/assets/sahara-01.mp3', '/assets/sahara-02.mp3'];
+
+function audioError() {
+  get('audio-error').textContent = 'Playback is unavailable. Select a track and try again.';
+  get('audio-error').hidden = false;
+}
+
+async function startAudio() {
+  get('audio-error').hidden = true;
+  try {
+    await audio.play();
+  } catch (failure) {
+    if (failure.name !== 'AbortError') audioError();
+  }
+}
+
+function chooseTrack(index, resume) {
+  track.value = String(index);
+  audio.src = tracks[index];
+  seek.value = '0';
+  seek.disabled = true;
+  get('time').textContent = '0:00';
+  get('audio-error').hidden = true;
+  if (resume) void startAudio();
+}
+
+function updatePlayer() {
+  const playing = !audio.paused && !audio.ended;
+  play.textContent = playing ? '❚❚' : '▶';
+  play.setAttribute('aria-label', playing ? 'Pause soundtrack' : 'Play soundtrack');
+  player.classList.toggle('playing', playing);
+  get('sound-jump').classList.toggle('playing', playing);
+}
+
+get('sound-jump').addEventListener('click', () => {
+  player.scrollIntoView();
+  play.focus({ preventScroll: true });
+});
+play.addEventListener('click', () => audio.paused ? void startAudio() : audio.pause());
+track.addEventListener('change', () => chooseTrack(Number(track.value), !audio.paused));
+get('next').addEventListener('click', () => chooseTrack((Number(track.value) + 1) % tracks.length, !audio.paused));
+audio.addEventListener('ended', () => chooseTrack((Number(track.value) + 1) % tracks.length, true));
+audio.addEventListener('play', updatePlayer);
+audio.addEventListener('pause', updatePlayer);
+audio.addEventListener('emptied', updatePlayer);
+audio.addEventListener('error', audioError);
+audio.addEventListener('loadedmetadata', () => { seek.disabled = !Number.isFinite(audio.duration); });
+audio.addEventListener('timeupdate', () => {
+  if (audio.duration) seek.value = String(100 * audio.currentTime / audio.duration);
+  const seconds = Math.floor(audio.currentTime);
+  get('time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+});
+seek.addEventListener('input', () => {
+  if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value) * audio.duration / 100;
+});
+
+render();
+void checkMode();

@@ -9,13 +9,6 @@ const thread = get('thread');
 const error = get('form-error');
 const submit = form.querySelector('[type=submit]');
 const portraits = [...document.querySelectorAll('[data-agent]')];
-const handoffButtons = [...document.querySelectorAll('[data-destination]')];
-const handoffStatus = get('handoff-status');
-const handoffLink = get('handoff-link');
-const destinations = {
-  chatgpt: { label: 'ChatGPT', url: 'https://chatgpt.com/' },
-  gemini: { label: 'Gemini', url: 'https://gemini.google.com/app' }
-};
 const agentNames = { team: 'Full team', kai: 'AJ', mira: 'eONE', eva: 'eTWO' };
 const storageKey = 'bureau-three-thread-v1';
 const keys = new Map();
@@ -53,11 +46,6 @@ function updateMode() {
   get('mode').classList.toggle('live', shared || personal);
   get('mode').lastElementChild.textContent = shared ? 'Studio Gemini' : personal ? 'Your API key' : 'Demo mode';
   get('key-settings').textContent = keys.size ? 'Manage API keys' : 'Connect API key';
-  get('mode-description').textContent = shared
-    ? 'Live briefs use Bureau Three’s shared Gemini quota. Google receives the brief and recent conversation.'
-    : personal
-      ? 'Live briefs use your API key. Conversation history is saved in this browser.'
-      : 'Try sample plans, or connect your own API key for live AI.';
   for (const option of engine.options) {
     if (option.value === 'shared-gemini') {
       option.hidden = option.disabled = !studioGemini;
@@ -239,7 +227,6 @@ function render() {
       save();
       render();
       error.hidden = true;
-      clearHandoffFeedback();
       input.focus();
     }));
     thread.append(actions);
@@ -258,56 +245,8 @@ agent.addEventListener('change', () => setAgent(agent.value));
 
 for (const button of document.querySelectorAll('[data-starter]')) {
   button.addEventListener('click', () => {
-    clearHandoffFeedback();
     input.value = starters[button.dataset.starter];
     input.focus();
-  });
-}
-
-function clearHandoffFeedback() {
-  handoffStatus.hidden = true;
-  handoffLink.hidden = true;
-}
-
-input.addEventListener('input', clearHandoffFeedback);
-for (const button of handoffButtons) {
-  button.addEventListener('click', async () => {
-    clearHandoffFeedback();
-    const brief = input.value;
-    if (!brief.trim()) {
-      handoffStatus.textContent = 'Enter a brief to copy.';
-      handoffStatus.hidden = false;
-      input.focus();
-      return;
-    }
-
-    const { label, url } = destinations[button.dataset.destination];
-    for (const choice of handoffButtons) choice.disabled = true;
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(brief);
-      copied = true;
-    } catch {
-      input.focus();
-      if (input.value === brief) input.select();
-    } finally {
-      for (const choice of handoffButtons) choice.disabled = false;
-    }
-
-    const tab = copied ? window.open('about:blank', '_blank') : null;
-    if (tab) {
-      tab.opener = null;
-      tab.location.replace(url);
-      handoffStatus.textContent = 'Brief copied. Paste it in ' + label + ' to get your answer.';
-    } else {
-      handoffStatus.textContent = copied
-        ? 'Brief copied. Use the link below if your browser blocked the new tab.'
-        : 'Automatic copy was unavailable. Copy your brief manually, then open ' + label + '.';
-      handoffLink.href = url;
-      handoffLink.textContent = 'Continue to ' + label + ' ↗';
-      handoffLink.hidden = false;
-    }
-    handoffStatus.hidden = false;
   });
 }
 
@@ -323,7 +262,6 @@ form.addEventListener('submit', async (event) => {
   engine.disabled = true;
   submit.disabled = true;
   error.hidden = true;
-  clearHandoffFeedback();
   input.value = '';
   const previous = messages;
   messages = [...previous, { role: 'user', content: brief }].slice(-20);

@@ -15,7 +15,6 @@
   <div class="shell">
     <header class="top">
       <a class="brand" href="/" aria-label="Bureau Three home"><img src="/assets/mark.svg" alt=""><span>BUREAU<span class="brand-space">THREE</span></span></a>
-      <nav aria-label="Main navigation"><a href="#studio" class="nav-current">Studio</a><a href="#team">The team</a></nav>
       <button class="sound-jump" id="sound-jump" type="button"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span> <span>Soundtrack</span></button>
     </header>
     <main>
@@ -70,19 +69,6 @@
             <button class="button primary send" type="submit" disabled>Send brief <span aria-hidden="true">↗</span></button>
           </div>
         </form>
-        <div class="brief-handoff">
-          <div class="handoff-copy">
-            <strong>Use your own AI plan</strong>
-            <p id="handoff-help">Copy your brief, then paste it in the new tab. No API key needed.</p>
-          </div>
-          <div class="handoff-actions" role="group" aria-label="Open brief in another app" aria-describedby="handoff-help">
-            <button class="button handoff-button" type="button" data-destination="chatgpt">Open in ChatGPT <span aria-hidden="true">↗</span></button>
-            <button class="button handoff-button" type="button" data-destination="gemini">Open in Gemini <span aria-hidden="true">↗</span></button>
-          </div>
-        </div>
-        <p class="hint handoff-feedback" id="handoff-status" role="status" hidden></p>
-        <a class="hint handoff-link" id="handoff-link" target="_blank" rel="noopener noreferrer" hidden></a>
-        <p class="hint" id="mode-description">Try sample plans, or connect your own API key for live AI.</p>
         <p class="form-error" id="form-error" role="status" hidden></p>
       </section>
 

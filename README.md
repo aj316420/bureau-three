@@ -8,8 +8,6 @@ Use Node.js 24 and run `npm run dev`. Open http://localhost:3000. Run `npm run c
 
 ## Use live AI
 
-To use your existing ChatGPT or Gemini allowance, enter a brief and choose **Open in ChatGPT** or **Open in Gemini**. The app copies the brief and opens the selected service so you can paste it there. This needs no API key, and the response appears in the selected service.
-
 The demo runs without credentials. To use a model, click **Connect API key**, choose OpenAI or Google, and paste your own key. OpenAI keys are available at [OpenAI API keys](https://platform.openai.com/api-keys) and Gemini keys at [Google AI Studio](https://aistudio.google.com/apikey). OpenAI keys can use GPT-6.2 Sol or GPT-6.2 Astra. Gemini keys can use Gemini 4 Hydrogen. Model access depends on the visitor’s provider account. The provider applies its own usage and billing rules.
 
 The app holds visitor keys in tab memory and clears them on disconnect, reload, or tab close. The server forwards the selected key and recent conversation to the provider over HTTPS. Conversations are saved separately in the browser and can be cleared with **New conversation**. The personas draft and guide in the workspace, with no access to external business accounts.

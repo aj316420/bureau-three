@@ -1,5 +1,6 @@
 import { demoReply, starters } from './demo.mjs';
 
+const briefEndpoint = new URL('./api/brief', import.meta.url);
 const get = (id) => document.getElementById(id);
 const form = get('composer');
 const input = get('message');
@@ -57,7 +58,7 @@ function updateMode() {
 
 async function loadAccess() {
   try {
-    const response = await fetch('/api/brief', { signal: AbortSignal.timeout(4000) });
+    const response = await fetch(briefEndpoint, { signal: AbortSignal.timeout(4000) });
     if (response.ok) {
       const config = await response.json();
       studioGemini = config.access === 'shared-gemini';
@@ -277,7 +278,7 @@ form.addEventListener('submit', async (event) => {
     if (providerKey || selectedEngine === 'shared-gemini') {
       const headers = { 'Content-Type': 'application/json' };
       if (providerKey) headers.Authorization = 'Bearer ' + providerKey;
-      const response = await fetch('/api/brief', {
+      const response = await fetch(briefEndpoint, {
         method: 'POST',
         headers,
         body: JSON.stringify(body),
@@ -310,7 +311,7 @@ const track = get('track');
 const play = get('play');
 const seek = get('seek');
 const player = get('soundtrack');
-const tracks = ['/assets/sahara-01.mp3', '/assets/sahara-02.mp3'];
+const tracks = ['sahara-01.mp3', 'sahara-02.mp3'].map((file) => new URL('./assets/' + file, import.meta.url).href);
 const startupPlayback = new AbortController();
 
 function audioError() {

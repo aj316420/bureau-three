@@ -3,6 +3,10 @@
   "framework": null,
   "outputDirectory": "public",
   "functions": { "api/brief.js": { "maxDuration": 55 } },
+  "rewrites": [
+    { "source": "/bureau-three", "destination": "/" },
+    { "source": "/bureau-three/:path*", "destination": "/:path*" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

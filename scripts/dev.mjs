@@ -14,7 +14,8 @@ const types = {
 
 const server = createServer(async (request, response) => {
   try {
-    const { pathname } = new URL(request.url, 'http://localhost');
+    const url = new URL(request.url, 'http://localhost');
+    const pathname = url.pathname.replace(/^\/bureau-three(?=\/|$)/, '') || '/';
     if (pathname === '/api/brief') {
       response.status = (status) => { response.statusCode = status; return response; };
       response.json = (body) => {

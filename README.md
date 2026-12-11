@@ -18,4 +18,4 @@ The app holds visitor keys in tab memory and clears them on disconnect, reload, 
 
 Import the repository using the Other framework preset. Public pages and assets are in `public/` and the Node function is in `api/`.
 
-To enable shared Gemini, add `BUREAU_GEMINI_API_KEY` as a production **Secret** in the Vercel project and redeploy. With the secret present, **Studio Gemini** is the default model and visitors share the key’s project quota. The server sends the key only to Google. Leave billing disabled on the associated Google project if it should use the free tier only. Without the secret, demo mode and visitor-provided keys remain available.
+To enable **Studio GPT**, add `BUREAU_OPENAI_API_KEY` as a production **Secret** in the Vercel project and redeploy. This selects GPT-6.2 Sol for shared briefs, and OpenAI bills usage to the API key’s project. Until the OpenAI secret is configured, a deployment with `BUREAU_GEMINI_API_KEY` continues to offer Studio Gemini. Demo mode and visitor-provided keys are also available.

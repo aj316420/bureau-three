@@ -1,12 +1,14 @@
 import { cleanPersona, teammateIds, teammateNames } from '../public/personas.mjs';
 
 const geminiModel = { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', provider: 'Google' };
+const solModel = { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', provider: 'OpenAI' };
 const models = {
-  sol: { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', provider: 'OpenAI' },
+  sol: solModel,
   astra: { id: 'gpt-6.2-astra', label: 'GPT-6.2 Astra', provider: 'OpenAI' },
   opus: { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', provider: 'Anthropic' },
   fable: { id: 'claude-fable-5-2', label: 'Claude Fable 5.2', provider: 'Anthropic' },
   gemini: geminiModel,
+  'shared-openai': solModel,
   'shared-gemini': geminiModel
 };
 const personas = {
@@ -110,10 +112,13 @@ async function generate(engine, system, messages, key) {
 export default async function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store');
   const send = (status, data) => response.status(status).json(data);
-  const studioKey = process.env.BUREAU_GEMINI_API_KEY?.trim();
+  const openaiKey = process.env.BUREAU_OPENAI_API_KEY?.trim();
+  const geminiKey = process.env.BUREAU_GEMINI_API_KEY?.trim();
+  const studioKey = openaiKey || geminiKey;
+  const studioEngine = openaiKey ? 'shared-openai' : geminiKey ? 'shared-gemini' : null;
   if (request.method === 'GET') {
     const names = Object.fromEntries(Object.entries(models).map(([id, model]) => [id, model.label]));
-    return send(200, { access: studioKey ? 'shared-gemini' : 'bring-your-own-key', models: names });
+    return send(200, { access: studioEngine || 'bring-your-own-key', models: names });
   }
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'GET, POST');
@@ -129,12 +134,14 @@ export default async function handler(request, response) {
       Object.entries(profiles).some(([id, value]) => !teammateIds.includes(id) || !cleanPersona(value))) {
     return send(400, { error: 'Each persona must be valid Markdown of up to 12,000 characters.' });
   }
-  const shared = brief.engine === 'shared-gemini';
+  const shared = brief.engine.startsWith('shared-');
+  if (shared && brief.engine !== studioEngine) {
+    return send(503, { error: 'This studio model is unavailable. Reload the page to see current options.' });
+  }
   const visitorKey = typeof request.headers.authorization === 'string'
     ? request.headers.authorization.match(/^Bearer ([!-~]{12,512})$/i)?.[1]
     : null;
   const key = shared ? studioKey : visitorKey;
-  if (shared && !key) return send(503, { error: 'Studio Gemini is currently unavailable. Try demo mode or connect your own key.' });
   if (!key) return send(401, { error: 'Connect your own API key for the selected provider.' });
   const ip = request.headers['x-vercel-forwarded-for'] || request.socket?.remoteAddress || 'local';
   if (rateLimited(ip)) {
@@ -164,10 +171,10 @@ export default async function handler(request, response) {
   }
   if (result.text) return send(200, result);
   if (shared && [402, 429].includes(result.status)) {
-    return send(429, { error: 'Studio Gemini reached a shared quota or rate limit. Try again later or connect your own key.' });
+    return send(429, { error: 'The studio model reached a shared quota or rate limit. Try again later or connect your own key.' });
   }
   if (shared && [400, 401, 403, 404].includes(result.status)) {
-    return send(503, { error: 'Studio Gemini is currently unavailable. Try demo mode or connect your own key.' });
+    return send(503, { error: 'The studio model is currently unavailable. Try demo mode or connect your own key.' });
   }
   if (brief.engine === 'fable' && result.status === 400) {
     return send(403, { error: 'Anthropic rejected the Fable 5.2 request. Check model access and the workspace’s 30-day data-retention settings.' });

@@ -28,7 +28,8 @@ const providerFor = { sol: 'openai', astra: 'openai', gemini: 'gemini', opus: 'a
 let pending = false;
 let messages = [];
 let loadingAccess = true;
-let studioGemini = false;
+const studioModels = { 'shared-openai': 'Studio GPT', 'shared-gemini': 'Studio Gemini' };
+let studioEngine = null;
 
 try {
   const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -57,18 +58,18 @@ function save() {
 }
 
 function updateMode() {
-  const shared = studioGemini && engine.value === 'shared-gemini';
+  const shared = engine.value === studioEngine;
   const personal = keys.has(providerFor[engine.value]);
   get('mode').classList.toggle('live', shared || personal);
-  get('mode').lastElementChild.textContent = shared ? 'Studio Gemini' : personal ? 'Your API key' : 'Demo mode';
+  get('mode').lastElementChild.textContent = shared ? studioModels[studioEngine] : personal ? 'Your API key' : 'Demo mode';
   get('key-settings').textContent = keys.size ? 'Manage API keys' : 'Connect API key';
   const usesFable = engine.value === 'fable';
   get('fable-retention').hidden = !usesFable;
   if (usesFable) engine.setAttribute('aria-describedby', 'fable-retention');
   else engine.removeAttribute('aria-describedby');
   for (const option of engine.options) {
-    if (option.value === 'shared-gemini') {
-      option.hidden = option.disabled = !studioGemini;
+    if (Object.hasOwn(studioModels, option.value)) {
+      option.hidden = option.disabled = option.value !== studioEngine;
     } else {
       option.disabled = option.value !== 'demo' && !keys.has(providerFor[option.value]);
     }
@@ -80,8 +81,8 @@ async function loadAccess() {
     const response = await fetch(briefEndpoint, { signal: AbortSignal.timeout(4000) });
     if (response.ok) {
       const config = await response.json();
-      studioGemini = config.access === 'shared-gemini';
-      if (studioGemini && engine.value === 'demo') engine.value = 'shared-gemini';
+      if (Object.hasOwn(studioModels, config.access)) studioEngine = config.access;
+      if (studioEngine && engine.value === 'demo') engine.value = studioEngine;
     }
   } catch {
     // Keep demo mode available if the service is offline.
@@ -115,7 +116,7 @@ keyDialog.addEventListener('close', () => { keyInput.value = ''; });
 keyProvider.addEventListener('change', showProvider);
 get('key-remove').addEventListener('click', () => {
   keys.delete(keyProvider.value);
-  if (providerFor[engine.value] === keyProvider.value) engine.value = studioGemini ? 'shared-gemini' : 'demo';
+  if (providerFor[engine.value] === keyProvider.value) engine.value = studioEngine || 'demo';
   showProvider();
   updateMode();
 });
@@ -364,7 +365,7 @@ form.addEventListener('submit', async (event) => {
       messages: history.slice(first).map(({ role, content }) => ({ role, content: content.slice(0, role === 'user' ? 4000 : 14000) }))
     };
     let result;
-    if (providerKey || selectedEngine === 'shared-gemini') {
+    if (providerKey || selectedEngine === studioEngine) {
       const active = selectedAgent === 'team' ? teammateIds : [selectedAgent];
       body.personas = Object.fromEntries(active.filter((id) => profiles.has(id)).map((id) => [id, profiles.get(id).markdown]));
       const headers = { 'Content-Type': 'application/json' };

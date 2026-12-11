@@ -1,6 +1,6 @@
 # Bureau Three
 
-A business workspace for strategy, creative work, and operations. Brief AJ, eONE, eTWO, or the whole team. The app includes sample workflows for music marketing, business launches, and goal planning, plus two user-supplied Sahara Bass soundtracks.
+A business workspace for strategy, creative work, and operations. Brief AJ, eONE, eTWO, or the whole team. The app includes sample workflows for music marketing, business launches, and goal planning. The soundtrack starts with Odyssey and continues with two Sahara Bass tracks.
 
 ## Run locally
 

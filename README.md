@@ -8,7 +8,7 @@ Use Node.js 24 and run `npm run dev`. Open http://localhost:3000. Run `npm run c
 
 ## Use live AI
 
-The demo runs without credentials. To use a model, click **Connect API key**, choose OpenAI or Google, and paste your own key. OpenAI keys are available at [OpenAI API keys](https://platform.openai.com/api-keys) and Gemini keys at [Google AI Studio](https://aistudio.google.com/apikey). OpenAI keys can use GPT-6.2 Sol or GPT-6.2 Astra. Gemini keys can use Gemini 4 Hydrogen. Model access depends on the visitor’s provider account. The provider applies its own usage and billing rules.
+The demo runs without credentials. To use a model, click **Connect API key**, choose OpenAI, Google, or Anthropic, and paste your own key. OpenAI keys are available at [OpenAI API keys](https://platform.openai.com/api-keys) Gemini keys at [Google AI Studio](https://aistudio.google.com/apikey), and Claude developer keys in the [Claude Console](https://platform.claude.com/keys/api-keys). OpenAI keys can use GPT-6.2 Sol or GPT-6.2 Astra. Gemini keys can use Gemini 4 Hydrogen. Claude workspace keys can use Claude Opus 5.5 or Claude Fable 5.2. Fable 5.2 requires 30-day data retention with Anthropic. Model access depends on the visitor’s provider account. The provider applies its own usage and billing rules.
 
 The app holds visitor keys in tab memory and clears them on disconnect, reload, or tab close. The server forwards the selected key and recent conversation to the provider over HTTPS. Conversations are saved separately in the browser and can be cleared with **New conversation**. The personas draft and guide in the workspace, with no access to external business accounts.
 

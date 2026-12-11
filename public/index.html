@@ -67,11 +67,12 @@
           <div class="compose-bar">
             <div class="selectors">
               <label class="select"><span aria-hidden="true">✳</span><span class="visually-hidden">Teammate</span><select id="agent" name="agent"><option value="team">Full team</option><option value="kai">AJ · Strategy</option><option value="mira">eONE · Creative</option><option value="eva">eTWO · Operations</option></select></label>
-              <label class="select"><span class="visually-hidden">AI model</span><select id="engine" name="engine"><option value="demo">Demo mode</option><option value="shared-gemini" hidden disabled>Studio Gemini</option><option value="sol" disabled>GPT-6.2 Sol</option><option value="astra" disabled>GPT-6.2 Astra</option><option value="gemini" disabled>Gemini 4 Hydrogen</option></select></label>
+              <label class="select"><span class="visually-hidden">AI model</span><select id="engine" name="engine"><option value="demo">Demo mode</option><option value="shared-gemini" hidden disabled>Studio Gemini</option><option value="sol" disabled>GPT-6.2 Sol</option><option value="astra" disabled>GPT-6.2 Astra</option><option value="gemini" disabled>Gemini 4 Hydrogen</option><option value="opus" disabled>Claude Opus 5.5</option><option value="fable" disabled>Claude Fable 5.2</option></select></label>
             </div>
             <button class="button primary send" type="submit" disabled>Send brief <span aria-hidden="true">↗</span></button>
           </div>
         </form>
+        <p class="model-note" id="fable-retention" hidden>Claude Fable 5.2 requires 30-day data retention with Anthropic.</p>
         <p class="form-error" id="form-error" role="status" hidden></p>
       </section>
 
@@ -93,7 +94,7 @@
       </div>
       <p>Use your own provider account. The key stays in this tab’s memory until you disconnect it or reload. Live requests send your key and recent conversation through the app to the selected provider. Usage is billed by that provider.</p>
       <label for="key-provider">Provider</label>
-      <select id="key-provider"><option value="openai">OpenAI · GPT-6.2 Sol and Astra</option><option value="gemini">Google · Gemini 4 Hydrogen</option></select>
+      <select id="key-provider"><option value="openai">OpenAI · GPT-6.2 Sol and Astra</option><option value="gemini">Google · Gemini 4 Hydrogen</option><option value="anthropic">Anthropic · Claude Opus 5.5 and Fable 5.2</option></select>
       <a id="get-key" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Get an OpenAI API key ↗</a>
       <label for="provider-key">API key</label>
       <input id="provider-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="512" placeholder="Paste your API key">

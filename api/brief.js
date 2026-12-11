@@ -2,6 +2,8 @@ const geminiModel = { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', provi
 const models = {
   sol: { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', provider: 'OpenAI' },
   astra: { id: 'gpt-6.2-astra', label: 'GPT-6.2 Astra', provider: 'OpenAI' },
+  opus: { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', provider: 'Anthropic' },
+  fable: { id: 'claude-fable-5-2', label: 'Claude Fable 5.2', provider: 'Anthropic' },
   gemini: geminiModel,
   'shared-gemini': geminiModel
 };
@@ -51,6 +53,7 @@ async function generate(engine, system, messages, key) {
   let headers;
   let body;
   const isOpenAI = model.provider === 'OpenAI';
+  const isAnthropic = model.provider === 'Anthropic';
   if (isOpenAI) {
     url = 'https://api.openai.com/v1/responses';
     headers = { Authorization: 'Bearer ' + key };
@@ -62,6 +65,10 @@ async function generate(engine, system, messages, key) {
       reasoning: { effort: 'low' },
       store: false
     };
+  } else if (isAnthropic) {
+    url = 'https://api.anthropic.com/v1/messages';
+    headers = { 'x-api-key': key, 'anthropic-version': '2026-10-21' };
+    body = { model: model.id, max_tokens: 2600, system, messages, output_config: { effort: 'low' } };
   } else {
     url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model.id + ':generateContent';
     headers = { 'x-goog-api-key': key };
@@ -84,10 +91,15 @@ async function generate(engine, system, messages, key) {
   if (!response.ok) return { status: response.status };
 
   const result = await response.json();
-  const text = isOpenAI
-    ? result.output?.flatMap((item) => item.content || [])
-      .filter((part) => part.type === 'output_text').map((part) => part.text).join('\n')
-    : result.candidates?.[0]?.content?.parts?.filter((part) => !part.thought).map((part) => part.text || '').join('');
+  let text;
+  if (isOpenAI) {
+    text = result.output?.flatMap((item) => item.content || [])
+      .filter((part) => part.type === 'output_text').map((part) => part.text).join('\n');
+  } else if (isAnthropic) {
+    text = result.content?.filter((part) => part.type === 'text').map((part) => part.text).join('\n');
+  } else {
+    text = result.candidates?.[0]?.content?.parts?.filter((part) => !part.thought).map((part) => part.text || '').join('');
+  }
   return typeof text === 'string' && text.trim()
     ? { text: text.trim(), model: model.label }
     : { status: 502 };
@@ -143,6 +155,9 @@ export default async function handler(request, response) {
   }
   if (shared && [400, 401, 403, 404].includes(result.status)) {
     return send(503, { error: 'Studio Gemini is currently unavailable. Try demo mode or connect your own key.' });
+  }
+  if (brief.engine === 'fable' && result.status === 400) {
+    return send(403, { error: 'Anthropic rejected the Fable 5.2 request. Check model access and the workspace’s 30-day data-retention settings.' });
   }
   if ([400, 401, 403].includes(result.status)) {
     return send(403, { error: provider + ' rejected the request. Check that your key is valid and enabled for this model.' });

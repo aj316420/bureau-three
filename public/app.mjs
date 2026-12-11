@@ -14,13 +14,14 @@ const agentNames = { team: 'Full team', kai: 'AJ', mira: 'eONE', eva: 'eTWO' };
 const storageKey = 'bureau-three-thread-v1';
 const keys = new Map();
 const providers = {
-  openai: { link: 'https://platform.openai.com/api-keys', label: 'Get an OpenAI API key ↗' },
-  gemini: { link: 'https://aistudio.google.com/apikey', label: 'Get a Gemini API key ↗' }
+  openai: { link: 'https://platform.openai.com/api-keys', label: 'Get an OpenAI API key ↗', defaultEngine: 'sol' },
+  gemini: { link: 'https://aistudio.google.com/apikey', label: 'Get a Gemini API key ↗', defaultEngine: 'gemini' },
+  anthropic: { link: 'https://platform.claude.com/keys/api-keys', label: 'Get an Anthropic API key ↗', defaultEngine: 'opus' }
 };
 const keyDialog = get('key-dialog');
 const keyProvider = get('key-provider');
 const keyInput = get('provider-key');
-const providerFor = { sol: 'openai', astra: 'openai', gemini: 'gemini' };
+const providerFor = { sol: 'openai', astra: 'openai', gemini: 'gemini', opus: 'anthropic', fable: 'anthropic' };
 let pending = false;
 let messages = [];
 let loadingAccess = true;
@@ -47,6 +48,10 @@ function updateMode() {
   get('mode').classList.toggle('live', shared || personal);
   get('mode').lastElementChild.textContent = shared ? 'Studio Gemini' : personal ? 'Your API key' : 'Demo mode';
   get('key-settings').textContent = keys.size ? 'Manage API keys' : 'Connect API key';
+  const usesFable = engine.value === 'fable';
+  get('fable-retention').hidden = !usesFable;
+  if (usesFable) engine.setAttribute('aria-describedby', 'fable-retention');
+  else engine.removeAttribute('aria-describedby');
   for (const option of engine.options) {
     if (option.value === 'shared-gemini') {
       option.hidden = option.disabled = !studioGemini;
@@ -111,7 +116,7 @@ get('key-form').addEventListener('submit', (event) => {
   }
   keys.set(keyProvider.value, key);
   if (providerFor[engine.value] !== keyProvider.value) {
-    engine.value = keyProvider.value === 'openai' ? 'sol' : 'gemini';
+    engine.value = providers[keyProvider.value].defaultEngine;
   }
   updateMode();
   keyDialog.close();

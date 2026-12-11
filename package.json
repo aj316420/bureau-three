@@ -6,6 +6,6 @@
   "engines": { "node": "24.x" },
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "check": "node --check public/app.mjs && node --check public/demo.mjs && node --check api/brief.js && node --check scripts/dev.mjs"
+    "check": "node --check public/app.mjs && node --check public/demo.mjs && node --check public/personas.mjs && node --check api/brief.js && node --check scripts/dev.mjs"
   }
 }

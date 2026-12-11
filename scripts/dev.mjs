@@ -27,7 +27,7 @@ const server = createServer(async (request, response) => {
         let size = 0;
         for await (const chunk of request) {
           size += chunk.length;
-          if (size > 150_000) return response.status(413).json({ error: 'The brief is too large.' });
+          if (size > 1_000_000) return response.status(413).json({ error: 'The brief is too large.' });
           chunks.push(chunk);
         }
         try {

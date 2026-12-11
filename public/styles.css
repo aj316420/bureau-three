@@ -56,3 +56,19 @@
 .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:7px}
 @media(max-width:760px){.work-tools{gap:5px}.work-tools .key-button{font-size:10px;padding:6px 7px}}
 .model-note{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+
+#persona-dialog{width:min(550px,calc(100% - 28px));padding:0;border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--ink);box-shadow:0 28px 100px #0009}
+#persona-dialog::backdrop{background:#0d101780;backdrop-filter:blur(5px)}
+.persona-panel{display:grid;gap:10px;padding:22px}
+.persona-panel p,.persona-guide li{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
+.persona-panel label{font-size:12px;font-weight:700}
+.persona-panel select,.persona-panel input,.persona-guide textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
+.persona-file-status{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.persona-file-status p{overflow-wrap:anywhere}
+.persona-file-status p.invalid{color:#a12142}
+.persona-guide{border-top:1px solid var(--line);padding-top:10px}
+.persona-guide summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600}
+.persona-guide ol{padding-left:21px;margin:9px 0 11px}
+.persona-guide textarea{display:block;margin:6px 0;font:11px/1.5 var(--mono)}
+.persona-guide textarea:focus-visible{outline:2px solid var(--accent)!important}
+.persona-guide button{margin-top:3px}

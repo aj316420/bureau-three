@@ -1,4 +1,5 @@
 import { demoReply, starters } from './demo.mjs';
+import { cleanPersona, maxPersonaLength, personaPrompt, teammateIds, teammateNames } from './personas.mjs';
 
 const briefEndpoint = new URL('./api/brief', import.meta.url);
 const get = (id) => document.getElementById(id);
@@ -10,8 +11,10 @@ const thread = get('thread');
 const error = get('form-error');
 const submit = form.querySelector('[type=submit]');
 const portraits = [...document.querySelectorAll('[data-agent]')];
-const agentNames = { team: 'Full team', kai: 'AJ', mira: 'eONE', eva: 'eTWO' };
+const agentNames = { team: 'Full team', ...teammateNames };
 const storageKey = 'bureau-three-thread-v1';
+const personaStorageKey = 'bureau-three-personas-v1';
+const profiles = new Map();
 const keys = new Map();
 const providers = {
   openai: { link: 'https://platform.openai.com/api-keys', label: 'Get an OpenAI API key ↗', defaultEngine: 'sol' },
@@ -32,6 +35,17 @@ try {
   if (Array.isArray(stored)) messages = stored.filter((item) => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string').slice(-20);
 } catch {
   // The workspace also works when storage is unavailable.
+}
+
+try {
+  const stored = JSON.parse(localStorage.getItem(personaStorageKey) || '{}');
+  for (const id of teammateIds) {
+    const profile = stored?.[id];
+    const markdown = cleanPersona(profile?.markdown);
+    if (markdown && typeof profile.name === 'string') profiles.set(id, { name: profile.name, markdown });
+  }
+} catch {
+  // Persona uploads still work for the current tab.
 }
 
 function save() {
@@ -122,6 +136,76 @@ get('key-form').addEventListener('submit', (event) => {
   keyDialog.close();
 });
 engine.addEventListener('change', updateMode);
+
+const personaDialog = get('persona-dialog');
+const personaSettings = get('persona-settings');
+const personaMember = get('persona-member');
+const personaFile = get('persona-file');
+const personaStatus = get('persona-status');
+const personaRemove = get('persona-remove');
+const promptField = get('persona-prompt');
+const copyStatus = get('persona-copy-status');
+promptField.value = personaPrompt;
+
+function showPersona() {
+  const profile = profiles.get(personaMember.value);
+  personaStatus.classList.remove('invalid');
+  personaStatus.textContent = profile ? 'Attached: ' + profile.name : 'No persona attached.';
+  personaRemove.hidden = !profile;
+  personaSettings.textContent = profiles.size ? 'Team personas (' + profiles.size + ')' : 'Team personas';
+}
+
+function savePersonas() {
+  try {
+    localStorage.setItem(personaStorageKey, JSON.stringify(Object.fromEntries(profiles)));
+  } catch {
+    personaStatus.textContent += ' Changes apply to this tab only.';
+  }
+}
+
+personaSettings.addEventListener('click', () => {
+  if (teammateIds.includes(agent.value)) personaMember.value = agent.value;
+  showPersona();
+  copyStatus.textContent = '';
+  personaDialog.showModal();
+});
+get('persona-close').addEventListener('click', () => personaDialog.close());
+personaMember.addEventListener('change', showPersona);
+personaRemove.addEventListener('click', () => {
+  profiles.delete(personaMember.value);
+  showPersona();
+  savePersonas();
+});
+personaFile.addEventListener('change', async () => {
+  const file = personaFile.files?.[0];
+  if (!file) return;
+  const member = personaMember.value;
+  personaFile.disabled = personaMember.disabled = personaRemove.disabled = true;
+  try {
+    if (!/\.(md|markdown)$/i.test(file.name)) throw new Error('Choose a .md or .markdown file.');
+    const markdown = file.size <= 4 * maxPersonaLength ? cleanPersona(await file.text()) : null;
+    if (!markdown) throw new Error('Use a plain-text Markdown file with 1 to 12,000 characters.');
+    profiles.set(member, { name: file.name.slice(0, 200), markdown });
+    showPersona();
+    savePersonas();
+  } catch (failure) {
+    personaStatus.textContent = failure.name === 'Error' ? failure.message : 'Could not read the Markdown file. Try again.';
+    personaStatus.classList.add('invalid');
+  } finally {
+    personaFile.value = '';
+    personaFile.disabled = personaMember.disabled = personaRemove.disabled = false;
+  }
+});
+get('persona-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(personaPrompt);
+    copyStatus.textContent = 'Prompt copied.';
+  } catch {
+    promptField.select();
+    copyStatus.textContent = 'Prompt selected. Copy it with your keyboard or device menu.';
+  }
+});
+showPersona();
 
 function setAgent(value) {
   agent.value = value;
@@ -281,6 +365,8 @@ form.addEventListener('submit', async (event) => {
     };
     let result;
     if (providerKey || selectedEngine === 'shared-gemini') {
+      const active = selectedAgent === 'team' ? teammateIds : [selectedAgent];
+      body.personas = Object.fromEntries(active.filter((id) => profiles.has(id)).map((id) => [id, profiles.get(id).markdown]));
       const headers = { 'Content-Type': 'application/json' };
       if (providerKey) headers.Authorization = 'Bearer ' + providerKey;
       const response = await fetch(briefEndpoint, {

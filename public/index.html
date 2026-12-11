@@ -52,6 +52,7 @@
           <div><p class="eyebrow"><span></span> THE WORKSPACE</p><h2 id="brief-title">What are we working on?</h2></div>
           <div class="work-tools">
             <span class="status" id="mode"><i></i><span>Checking access</span></span>
+            <button class="key-button" id="persona-settings" type="button">Team personas</button>
             <button class="key-button" id="key-settings" type="button">Connect API key</button>
           </div>
         </div>
@@ -104,6 +105,40 @@
         <button class="button primary" type="submit">Connect key <span aria-hidden="true">↗</span></button>
       </div>
     </form>
+  </dialog>
+  <dialog id="persona-dialog" aria-labelledby="persona-title">
+    <div class="persona-panel">
+      <div class="dialog-heading">
+        <h2 id="persona-title">Team personas</h2>
+        <button class="key-button" type="button" id="persona-close" aria-label="Close team personas">Close</button>
+      </div>
+      <p>Give a teammate your own expertise, decision rules, and way of breaking down problems. Choose Full team in the workspace to use all attached personas.</p>
+      <label for="persona-member">Teammate</label>
+      <select id="persona-member">
+        <option value="kai">AJ · Strategy</option>
+        <option value="mira">eONE · Creative</option>
+        <option value="eva">eTWO · Operations</option>
+      </select>
+      <label for="persona-file">Upload a Markdown persona</label>
+      <input id="persona-file" type="file" accept=".md,.markdown">
+      <div class="persona-file-status">
+        <p id="persona-status" role="status"></p>
+        <button class="key-button" type="button" id="persona-remove" hidden>Remove persona</button>
+      </div>
+      <p>Files are saved in this browser. When you send a live brief, the selected teammate’s persona text goes to the chosen AI provider. Demo mode uses sample plans.</p>
+      <details class="persona-guide">
+        <summary>How to create a persona file</summary>
+        <ol>
+          <li>Open ChatGPT, Claude, or Gemini and paste the prompt below.</li>
+          <li>Share your expertise notes, a CV with personal details removed, or answer the short interview.</li>
+          <li>Save the result as <code>persona.md</code> and upload it above.</li>
+        </ol>
+        <label for="persona-prompt">Prompt to copy</label>
+        <textarea id="persona-prompt" rows="5" readonly></textarea>
+        <button class="key-button" type="button" id="persona-copy">Copy prompt</button>
+        <p id="persona-copy-status" role="status"></p>
+      </details>
+    </div>
   </dialog>
   <noscript>Enable JavaScript to use the workspace and soundtrack controls.</noscript>
 </body>

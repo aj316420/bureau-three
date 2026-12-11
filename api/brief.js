@@ -2,12 +2,14 @@ import { cleanPersona, teammateIds, teammateNames } from '../public/personas.mjs
 
 const geminiModel = { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', provider: 'Google' };
 const solModel = { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', provider: 'OpenAI' };
+const opusModel = { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', provider: 'Anthropic' };
 const models = {
   sol: solModel,
   astra: { id: 'gpt-6.2-astra', label: 'GPT-6.2 Astra', provider: 'OpenAI' },
-  opus: { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', provider: 'Anthropic' },
+  opus: opusModel,
   fable: { id: 'claude-fable-5-2', label: 'Claude Fable 5.2', provider: 'Anthropic' },
   gemini: geminiModel,
+  'shared-claude': opusModel,
   'shared-openai': solModel,
   'shared-gemini': geminiModel
 };
@@ -75,6 +77,11 @@ async function generate(engine, system, messages, key) {
     url = 'https://api.anthropic.com/v1/messages';
     headers = { 'x-api-key': key, 'anthropic-version': '2026-10-21' };
     body = { model: model.id, max_tokens: 2600, system, messages, output_config: { effort: 'low' } };
+    if (model === opusModel) {
+      body.max_tokens = 4096;
+      body.thinking = { type: 'adaptive', display: 'omitted' };
+      body.output_config.effort = 'high';
+    }
   } else {
     url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model.id + ':generateContent';
     headers = { 'x-goog-api-key': key };
@@ -126,11 +133,16 @@ export default async function handler(request, response) {
   const send = (status, data) => response.status(status).json(data);
   const openaiKey = process.env.BUREAU_OPENAI_API_KEY?.trim();
   const geminiKey = process.env.BUREAU_GEMINI_API_KEY?.trim();
-  const studioKey = openaiKey || geminiKey;
-  const studioEngine = openaiKey ? 'shared-openai' : geminiKey ? 'shared-gemini' : null;
+  const claudeKey = process.env.BUREAU_ANTHROPIC_API_KEY?.trim();
+  const studioKeys = new Map([
+    ['shared-claude', claudeKey],
+    ['shared-openai', openaiKey],
+    ['shared-gemini', !claudeKey && !openaiKey ? geminiKey : null]
+  ].filter(([, key]) => key));
   if (request.method === 'GET') {
     const names = Object.fromEntries(Object.entries(models).map(([id, model]) => [id, model.label]));
-    return send(200, { access: studioEngine || 'bring-your-own-key', models: names });
+    const studioEngines = [...studioKeys.keys()];
+    return send(200, { access: studioEngines[0] || 'bring-your-own-key', studioEngines, models: names });
   }
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'GET, POST');
@@ -147,13 +159,13 @@ export default async function handler(request, response) {
     return send(400, { error: 'Each persona must be valid Markdown of up to 12,000 characters.' });
   }
   const shared = brief.engine.startsWith('shared-');
-  if (shared && brief.engine !== studioEngine) {
+  if (shared && !studioKeys.has(brief.engine)) {
     return send(503, { error: 'This studio model is unavailable. Reload the page to see current options.' });
   }
   const visitorKey = typeof request.headers.authorization === 'string'
     ? request.headers.authorization.match(/^Bearer ([!-~]{12,512})$/i)?.[1]
     : null;
-  const key = shared ? studioKey : visitorKey;
+  const key = shared ? studioKeys.get(brief.engine) : visitorKey;
   if (!key) return send(401, { error: 'Connect your own API key for the selected provider.' });
   const ip = request.headers['x-vercel-forwarded-for'] || request.socket?.remoteAddress || 'local';
   if (rateLimited(ip)) {

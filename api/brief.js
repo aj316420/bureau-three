@@ -80,7 +80,7 @@ async function generate(engine, system, messages, key) {
     if (model === opusModel) {
       body.max_tokens = 4096;
       body.thinking = { type: 'adaptive', display: 'omitted' };
-      body.output_config.effort = 'high';
+      body.output_config.effort = 'medium';
     }
   } else {
     url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model.id + ':generateContent';

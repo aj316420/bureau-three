@@ -18,6 +18,6 @@ The app holds visitor keys in tab memory and clears them on disconnect, reload, 
 
 Import the repository using the Other framework preset. Public pages and assets are in `public/` and the Node function is in `api/`.
 
-To enable **Studio Claude**, add `BUREAU_ANTHROPIC_API_KEY` as a production **Secret** and redeploy. Claude Opus 5.5 with adaptive thinking at high effort becomes the default for shared briefs. Anthropic bills usage to the key’s workspace.
+To enable **Studio Claude**, add `BUREAU_ANTHROPIC_API_KEY` as a production **Secret** and redeploy. Claude Opus 5.5 with adaptive thinking at medium effort becomes the default for shared briefs. Anthropic bills usage to the key’s workspace.
 
 To enable **Studio GPT**, add `BUREAU_OPENAI_API_KEY` as a production **Secret** in the Vercel project and redeploy. This makes GPT-6.2 Sol available for shared briefs, and OpenAI bills usage to the API key’s project. When neither Claude nor OpenAI is configured, a deployment with `BUREAU_GEMINI_API_KEY` offers Studio Gemini. Demo mode and visitor-provided keys are also available.

@@ -19,6 +19,8 @@ const personas = {
 };
 const windows = new Map();
 const minute = 60_000;
+const openAiQuotaCodes = new Set(['insufficient_quota', 'credit_balance_exhausted', 'billing_hard_limit_reached']);
+const openAiRateCodes = new Set(['rate_limit_exceeded', 'slow_down']);
 
 function rateLimited(ip) {
   const now = Date.now();
@@ -92,7 +94,17 @@ async function generate(engine, system, messages, key) {
     signal: AbortSignal.timeout(48_000),
     redirect: 'error'
   });
-  if (!response.ok) return { status: response.status };
+  if (!response.ok) {
+    const { status } = response;
+    if (engine !== 'shared-openai' || ![402, 429].includes(status)) return { status };
+    const details = await response.json().catch(() => null);
+    const code = details?.error?.code;
+    if (status === 402 || openAiQuotaCodes.has(code) || openAiQuotaCodes.has(details?.error?.type)) {
+      return { status, limit: 'billing' };
+    }
+    if (openAiRateCodes.has(code)) return { status, limit: 'rate' };
+    return { status };
+  }
 
   const result = await response.json();
   let text;
@@ -170,6 +182,12 @@ export default async function handler(request, response) {
     return send(502, { error: provider + ' is unavailable right now. Try again shortly.' });
   }
   if (result.text) return send(200, result);
+  if (result.limit === 'billing') {
+    return send(402, { error: 'Studio GPT has no available OpenAI API credits or has reached its spending limit.' });
+  }
+  if (result.limit === 'rate') {
+    return send(429, { error: 'OpenAI is rate limiting Studio GPT. Wait a moment and try again.' });
+  }
   if (shared && [402, 429].includes(result.status)) {
     return send(429, { error: 'The studio model reached a shared quota or rate limit. Try again later or connect your own key.' });
   }

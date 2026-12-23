@@ -470,9 +470,18 @@ audio.addEventListener('play', () => {
 audio.addEventListener('pause', updatePlayer);
 audio.addEventListener('emptied', updatePlayer);
 audio.addEventListener('error', audioError);
-audio.addEventListener('loadedmetadata', () => { seek.disabled = !Number.isFinite(audio.duration); });
+// Metadata may already be cached before the module runs. A stream can
+// also report an indefinite duration until enough audio is buffered.
+function syncSeek() {
+  seek.disabled = Boolean(audio.error) || !Number.isFinite(audio.duration) || audio.duration <= 0;
+}
+for (const event of ['loadedmetadata', 'durationchange', 'emptied', 'error']) {
+  audio.addEventListener(event, syncSeek);
+}
+syncSeek();
 audio.addEventListener('timeupdate', () => {
-  if (audio.duration) seek.value = String(100 * audio.currentTime / audio.duration);
+  if (seek.disabled) syncSeek();
+  if (!seek.disabled) seek.value = String(100 * audio.currentTime / audio.duration);
   const seconds = Math.floor(audio.currentTime);
   get('time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 });

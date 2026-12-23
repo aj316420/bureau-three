@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Turn a goal into a plan, campaign, or first draft with your three-person AI studio.">
-  <meta name="theme-color" content="#edeef3">
+  <meta name="theme-color" content="#100e0d">
   <title>Bureau Three — Your AI business studio</title>
   <link rel="icon" href="/bureau-three/assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+  <link rel="preload" as="image" href="/bureau-three/assets/studio.webp">
   <link rel="stylesheet" href="/bureau-three/styles.css">
   <script type="module" src="/bureau-three/app.mjs"></script>
 </head>
@@ -15,41 +15,51 @@
   <a class="skip" href="#brief">Skip to the brief</a>
   <header class="site-head">
     <div class="shell top">
-      <a class="brand" href="/bureau-three" aria-label="Bureau Three home"><img src="/bureau-three/assets/mark.svg" alt=""><span>BUREAU<span class="brand-space">THREE</span></span></a>
+      <a class="wordmark" href="https://muhammadaqibjamil.com/" aria-label="Muhammad Aqib Jamil home"><svg aria-hidden="true" viewBox="0 0 78 58"><g fill="currentColor" stroke="none">
+  <path d="M2 6H14L26 31 38 6H48V7C44 7 43 8 43 11L44 34H39L38 10 25 39H24L10 10 9 34C9 37 10 38 14 38V39H1V38C5 38 6 37 6.3 34L8 11C8 8 7 7 2 7Z"/>
+  <path fill-rule="evenodd" d="M30 45V44C34 44 35 43 36 40L51 5H52L67 40C68 43 69 44 72 44V45H57V44C62 44 62 43 61 40L58 33H41L38 40C37 43 38 44 42 44V45ZM42 31H57L49.5 13Z"/>
+  <path d="M59 6H77V7C72 7 71 8 71 11V35Q71 54 56 54Q50 54 50 51C50 48 54 48 55 51Q56 53 58 53Q66 53 66 38V11C66 8 65 7 59 7Z"/></g></svg></a>
+  <nav class="nav" id="navigation" aria-label="Primary">
+    <a href="https://muhammadaqibjamil.com/">Home</a>
+    <a href="https://muhammadaqibjamil.com/music.html">Music</a>
+    <a href="/bureau-three" aria-current="page">Bureau Three</a>
+    <a href="https://muhammadaqibjamil.com/about.html">About</a>
+  </nav>
       <button class="sound-jump" id="sound-jump" type="button"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span> <span>Soundtrack</span></button>
+      <button class="menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false" type="button"><span></span><span></span></button>
     </div>
   </header>
   <div class="shell">
     <main>
       <section class="hero" id="studio" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span> YOUR AI BUSINESS STUDIO</p>
-          <h1 id="hero-title">Big ideas.<br><em>Real momentum.</em></h1>
-          <p class="intro">Meet your team for strategy, creative, and execution. Bring a goal. Leave with a plan and a first draft you can use.</p>
-          <a href="#brief" class="button primary">Start a brief <span aria-hidden="true">↗</span></a>
+          <p class="eyebrow">Your AI business studio</p>
+          <h1 id="hero-title">Bureau <span>Three</span></h1>
+          <p class="intro">Work with one specialist or all three. Turn your goal into a strategy, a first draft and a step-by-step plan.</p>
+          <a href="#brief" class="button primary" id="start-brief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 19 9M4 20l4.5-1 12-12a2.8 2.8 0 0 0-4-4l-12 12L4 20Z"/></svg>Start a brief</a>
         </div>
-        <div class="team" id="team" aria-label="Choose a teammate">
-          <button class="portrait kai" type="button" data-agent="kai" aria-pressed="false">
+        <div class="team" role="group" id="team" aria-label="Choose a teammate">
+          <button class="portrait kai" type="button" data-agent="kai" aria-pressed="false" aria-controls="composer">
             <img src="/bureau-three/assets/kai.webp" alt="">
             <span class="portrait-info"><strong>AJ</strong><small>Strategy</small></span>
-            <span class="portrait-arrow" aria-hidden="true">↗</span>
+            <span class="picked"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span>
           </button>
-          <button class="portrait mira" type="button" data-agent="mira" aria-pressed="false">
+          <button class="portrait mira" type="button" data-agent="mira" aria-pressed="false" aria-controls="composer">
             <img src="/bureau-three/assets/mira.webp" alt="">
             <span class="portrait-info"><strong>eONE</strong><small>Creative</small></span>
-            <span class="portrait-arrow" aria-hidden="true">↗</span>
+            <span class="picked"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span>
           </button>
-          <button class="portrait eva" type="button" data-agent="eva" aria-pressed="false">
+          <button class="portrait eva" type="button" data-agent="eva" aria-pressed="false" aria-controls="composer">
             <img src="/bureau-three/assets/eva.webp" alt="">
             <span class="portrait-info"><strong>eTWO</strong><small>Operations</small></span>
-            <span class="portrait-arrow" aria-hidden="true">↗</span>
+            <span class="picked"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span>
           </button>
         </div>
       </section>
 
       <section class="workspace" id="brief" aria-labelledby="brief-title">
         <div class="work-head">
-          <div><p class="eyebrow"><span></span> THE WORKSPACE</p><h2 id="brief-title">What are we working on?</h2></div>
+          <div><p class="eyebrow">Workspace</p><h2 id="brief-title">What are we working on?</h2></div>
           <div class="work-tools">
             <span class="status" id="mode"><i></i><span>Checking access</span></span>
             <button class="key-button" id="persona-settings" type="button">Team personas</button>
@@ -57,9 +67,9 @@
           </div>
         </div>
         <div class="starter-list" aria-label="Example briefs">
-          <button type="button" data-starter="music"><span aria-hidden="true">♫</span> Market a song</button>
-          <button type="button" data-starter="launch"><span aria-hidden="true">↗</span> Launch a business</button>
-          <button type="button" data-starter="goal"><span aria-hidden="true">◎</span> Map out a goal</button>
+          <button type="button" data-starter="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12M9 8l11-2M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0ZM20 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0Z"/></svg> Market a song</button>
+          <button type="button" data-starter="launch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v13H3ZM8 8V4h8v4M3 12q9 4 18 0M12 13v3"/></svg> Launch a business</button>
+          <button type="button" data-starter="goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-10-10M17 12a5 5 0 1 1-5-5M12 12l9-9M16 7V4l3-3v4h4l-3 3h-3"/></svg> Map out a goal</button>
         </div>
         <div class="thread" id="thread" aria-label="Conversation" aria-live="polite" hidden></div>
         <form id="composer">
@@ -67,10 +77,10 @@
           <textarea id="message" name="message" rows="2" maxlength="4000" placeholder="Tell the team what you want to make happen…" required></textarea>
           <div class="compose-bar">
             <div class="selectors">
-              <label class="select"><span aria-hidden="true">✳</span><span class="visually-hidden">Teammate</span><select id="agent" name="agent"><option value="team">Full team</option><option value="kai">AJ · Strategy</option><option value="mira">eONE · Creative</option><option value="eva">eTWO · Operations</option></select></label>
+              <label class="select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M17 5a3.5 3.5 0 0 1 0 6.5M19 15q3 1 3 5"/></svg><span class="visually-hidden">Teammate</span><select id="agent" name="agent"><option value="team">Full team</option><option value="kai">AJ · Strategy</option><option value="mira">eONE · Creative</option><option value="eva">eTWO · Operations</option></select></label>
               <label class="select"><span class="visually-hidden">AI model</span><select id="engine" name="engine"><option value="demo">Demo mode</option><option value="shared-claude" hidden disabled>Studio Claude · Opus 5.5 (Thinking)</option><option value="shared-openai" hidden disabled>Studio GPT · GPT-6.2 Sol</option><option value="shared-gemini" hidden disabled>Studio Gemini</option><option value="sol" disabled>GPT-6.2 Sol</option><option value="astra" disabled>GPT-6.2 Astra</option><option value="gemini" disabled>Gemini 4 Hydrogen</option><option value="opus" disabled>Claude Opus 5.5 (Thinking)</option><option value="fable" disabled>Claude Fable 5.2</option></select></label>
             </div>
-            <button class="button primary send" type="submit" disabled>Send brief <span aria-hidden="true">↗</span></button>
+            <button class="button primary send" type="submit" disabled>Send brief <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4l18 8-18 8 3-8-3-8ZM6 12h14"/></svg></button>
           </div>
         </form>
         <p class="model-note" id="fable-retention" hidden>Claude Fable 5.2 requires 30-day data retention with Anthropic.</p>
@@ -80,12 +90,16 @@
       <section class="soundtrack" id="soundtrack" aria-label="Studio soundtrack">
         <div class="track-info"><span class="track-icon wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><p class="eyebrow">STUDIO SOUNDTRACK</p><label class="visually-hidden" for="track">Track</label><select id="track"><option value="0">Odyssey</option><option value="1">Sahara Bass 01</option><option value="2">Sahara Bass 02</option></select></div></div>
         <div class="timeline"><label for="seek" class="visually-hidden">Playback position</label><input id="seek" type="range" min="0" max="100" value="0" step="0.1" disabled><span id="time">0:00</span></div>
-        <div class="player-controls"><button type="button" id="next" aria-label="Next track">↻</button><button type="button" id="play" aria-label="Play soundtrack">▶</button></div>
+        <div class="player-controls"><button type="button" id="next" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5l10 7-10 7ZM19 5v14"/></svg></button><button type="button" id="play" aria-label="Play soundtrack">▶</button></div>
         <audio id="audio" preload="metadata" src="/bureau-three/assets/odyssey.mp3"></audio>
         <span id="audio-error" role="status" hidden></span>
       </section>
     </main>
-    <footer><span>BUREAU THREE</span><span>Built for the work ahead.</span></footer>
+    <footer>
+      <span>© 2026 Muhammad Aqib Jamil</span>
+      <a href="https://muhammadaqibjamil.com/cookies.html">Cookie Policy</a>
+      <a href="mailto:iam@muhammadaqibjamil.com">iam@muhammadaqibjamil.com</a>
+    </footer>
   </div>
   <dialog id="key-dialog" aria-labelledby="key-title">
     <form id="key-form">
@@ -102,7 +116,7 @@
       <p id="key-status" role="status" hidden></p>
       <div class="dialog-actions">
         <button class="key-button" type="button" id="key-remove" hidden>Disconnect key</button>
-        <button class="button primary" type="submit">Connect key <span aria-hidden="true">↗</span></button>
+        <button class="button primary" type="submit">Connect key</button>
       </div>
     </form>
   </dialog>

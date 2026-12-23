@@ -485,3 +485,32 @@ void loadAccess();
 document.addEventListener('click', startOnInteraction, { signal: startupPlayback.signal });
 document.addEventListener('keydown', startOnInteraction, { signal: startupPlayback.signal });
 void startAudio({ quietIfBlocked: true });
+
+// Keep keyboard focus with the visible navigation or brief.
+const menu = document.querySelector('.menu');
+const navigation = get('navigation');
+function toggleNavigation(open) {
+  menu.setAttribute('aria-expanded', String(open));
+  navigation.classList.toggle('open', open);
+  if (open) navigation.querySelector('a').focus({ preventScroll: true });
+}
+menu.addEventListener('click', () => toggleNavigation(!navigation.classList.contains('open')));
+document.addEventListener('click', event => {
+  if (!menu.contains(event.target)) toggleNavigation(false);
+});
+document.addEventListener('focusin', event => {
+  if (!event.target.closest('.site-head')) toggleNavigation(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && navigation.classList.contains('open')) {
+    toggleNavigation(false);
+    menu.focus();
+  }
+});
+document.documentElement.classList.add('enhanced');
+get('start-brief').addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  get('brief').scrollIntoView();
+  input.focus({ preventScroll: true });
+});

@@ -407,7 +407,7 @@ const track = get('track');
 const play = get('play');
 const seek = get('seek');
 const player = get('soundtrack');
-const tracks = ['odyssey.mp3', 'sahara-01.mp3', 'sahara-02.mp3'].map((file) => new URL('./assets/' + file, import.meta.url).href);
+const tracks = ['odyssey.mp3', 'sahara-01.mp3', 'sahara-02.mp3', 'for-you.mp3'].map((file) => new URL('./assets/' + file, import.meta.url).href);
 const startupPlayback = new AbortController();
 
 function audioError() {

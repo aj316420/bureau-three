@@ -81,7 +81,16 @@
           <div class="compose-bar">
             <div class="selectors">
               <label class="select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M17 5a3.5 3.5 0 0 1 0 6.5M19 15q3 1 3 5"/></svg><span class="visually-hidden">Teammate</span><select id="agent" name="agent"><option value="team">Full team</option><option value="kai">AJ · Strategy</option><option value="mira">eONE · Creative</option><option value="eva">eTWO · Operations</option></select></label>
-              <label class="select"><span class="visually-hidden">AI model</span><select id="engine" name="engine"><option value="demo">Demo mode</option><option value="shared-claude" hidden disabled>Studio Claude · Opus 5.6 (Thinking)</option><option value="shared-openai" hidden disabled>Studio GPT · GPT-6.2 Sol</option><option value="shared-gemini" hidden disabled>Studio Gemini</option><option value="sol" disabled>GPT-6.2 Sol</option><option value="astra" disabled>GPT-6.2 Astra</option><option value="gemini" disabled>Gemini 4 Hydrogen</option><option value="opus" disabled>Claude Opus 5.6 (Thinking)</option><option value="fable" disabled>Claude Fable 5.2</option></select></label>
+              <label class="select"><span class="visually-hidden">AI model</span><select id="engine" name="engine"></select></label>
+              <template id="model-options">
+                <option value="demo">Demo mode</option>
+                <option value="shared-claude">Studio Claude · Opus 5.6 (Thinking)</option>
+                <option value="sol">GPT-6.2 Sol</option>
+                <option value="astra">GPT-6.2 Astra</option>
+                <option value="gemini">Gemini 4 Hydrogen</option>
+                <option value="opus">Claude Opus 5.6 (Thinking)</option>
+                <option value="fable">Claude Fable 5.2</option>
+              </template>
             </div>
             <button class="button primary send" type="submit" disabled>Send brief <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4l18 8-18 8 3-8-3-8ZM6 12h14"/></svg></button>
           </div>

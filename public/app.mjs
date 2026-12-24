@@ -7,6 +7,7 @@ const form = get('composer');
 const input = get('message');
 const agent = get('agent');
 const engine = get('engine');
+const modelOptions = [...get('model-options').content.querySelectorAll('option')];
 const thread = get('thread');
 const error = get('form-error');
 const submit = form.querySelector('[type=submit]');
@@ -28,8 +29,7 @@ const providerFor = { sol: 'openai', astra: 'openai', gemini: 'gemini', opus: 'a
 let pending = false;
 let messages = [];
 let loadingAccess = true;
-const studioModels = { 'shared-claude': 'Studio Claude', 'shared-openai': 'Studio GPT', 'shared-gemini': 'Studio Gemini' };
-const availableStudioEngines = new Set();
+const studioClaude = 'shared-claude';
 let studioEngine = null;
 
 try {
@@ -58,23 +58,24 @@ function save() {
   }
 }
 
-function updateMode() {
-  const shared = availableStudioEngines.has(engine.value);
+function updateMode(preferredEngine = engine.value) {
+  const options = modelOptions.filter(({ value }) => {
+    if (value === 'demo') return !studioEngine && keys.size === 0;
+    if (value === studioClaude) return studioEngine === studioClaude;
+    return keys.has(providerFor[value]);
+  });
+  engine.replaceChildren(...options);
+  if (options.some(({ value }) => value === preferredEngine)) engine.value = preferredEngine;
+
+  const shared = engine.value === studioEngine;
   const personal = keys.has(providerFor[engine.value]);
   get('mode').classList.toggle('live', shared || personal);
-  get('mode').lastElementChild.textContent = shared ? studioModels[engine.value] : personal ? 'Your API key' : 'Demo mode';
+  get('mode').lastElementChild.textContent = shared ? 'Studio Claude' : personal ? 'Your API key' : 'Demo mode';
   get('key-settings').textContent = keys.size ? 'Manage API keys' : 'Connect API key';
   const usesFable = engine.value === 'fable';
   get('fable-retention').hidden = !usesFable;
   if (usesFable) engine.setAttribute('aria-describedby', 'fable-retention');
   else engine.removeAttribute('aria-describedby');
-  for (const option of engine.options) {
-    if (Object.hasOwn(studioModels, option.value)) {
-      option.hidden = option.disabled = !availableStudioEngines.has(option.value);
-    } else {
-      option.disabled = option.value !== 'demo' && !keys.has(providerFor[option.value]);
-    }
-  }
 }
 
 async function loadAccess() {
@@ -82,11 +83,7 @@ async function loadAccess() {
     const response = await fetch(briefEndpoint, { signal: AbortSignal.timeout(4000) });
     if (response.ok) {
       const config = await response.json();
-      for (const name of config.studioEngines ?? [config.access]) {
-        if (Object.hasOwn(studioModels, name)) availableStudioEngines.add(name);
-      }
-      if (availableStudioEngines.has(config.access)) studioEngine = config.access;
-      if (studioEngine && engine.value === 'demo') engine.value = studioEngine;
+      if ((config.studioEngines ?? [config.access]).includes(studioClaude)) studioEngine = studioClaude;
     }
   } catch {
     // Keep demo mode available if the service is offline.
@@ -120,7 +117,6 @@ keyDialog.addEventListener('close', () => { keyInput.value = ''; });
 keyProvider.addEventListener('change', showProvider);
 get('key-remove').addEventListener('click', () => {
   keys.delete(keyProvider.value);
-  if (providerFor[engine.value] === keyProvider.value) engine.value = studioEngine || 'demo';
   showProvider();
   updateMode();
 });
@@ -134,13 +130,13 @@ get('key-form').addEventListener('submit', (event) => {
     return;
   }
   keys.set(keyProvider.value, key);
-  if (providerFor[engine.value] !== keyProvider.value) {
-    engine.value = providers[keyProvider.value].defaultEngine;
-  }
-  updateMode();
+  const selectedEngine = providerFor[engine.value] === keyProvider.value
+    ? engine.value
+    : providers[keyProvider.value].defaultEngine;
+  updateMode(selectedEngine);
   keyDialog.close();
 });
-engine.addEventListener('change', updateMode);
+engine.addEventListener('change', () => updateMode());
 
 const personaDialog = get('persona-dialog');
 const personaSettings = get('persona-settings');
@@ -369,7 +365,7 @@ form.addEventListener('submit', async (event) => {
       messages: history.slice(first).map(({ role, content }) => ({ role, content: content.slice(0, role === 'user' ? 4000 : 14000) }))
     };
     let result;
-    if (providerKey || availableStudioEngines.has(selectedEngine)) {
+    if (providerKey || selectedEngine === studioEngine) {
       const active = selectedAgent === 'team' ? teammateIds : [selectedAgent];
       body.personas = Object.fromEntries(active.filter((id) => profiles.has(id)).map((id) => [id, profiles.get(id).markdown]));
       const headers = { 'Content-Type': 'application/json' };

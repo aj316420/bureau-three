@@ -2,7 +2,7 @@ import { cleanPersona, teammateIds, teammateNames } from '../public/personas.mjs
 
 const geminiModel = { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', provider: 'Google' };
 const solModel = { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', provider: 'OpenAI' };
-const opusModel = { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', provider: 'Anthropic' };
+const opusModel = { id: 'claude-opus-5-6', label: 'Claude Opus 5.6', provider: 'Anthropic' };
 const models = {
   sol: solModel,
   astra: { id: 'gpt-6.2-astra', label: 'GPT-6.2 Astra', provider: 'OpenAI' },
